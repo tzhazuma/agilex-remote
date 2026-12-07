@@ -147,16 +147,19 @@ UI_PATH = os.environ.get(
     "AGILEX_REMOTE_UI", os.path.join(os.path.dirname(os.path.abspath(__file__)), "remote-ui.html")
 )
 
-# Speed ceiling for the drive clamp. Raised to the chassis's documented maximum
-# so the operator can run outdoors for data collection; the UI slider starts
-# well below this (DEFAULT_LIN/ANG) and is ramped up deliberately.
-MAX_LIN = float(os.environ.get("AGILEX_MAX_LIN", "2.3"))      # m/s
-MAX_ANG = float(os.environ.get("AGILEX_MAX_ANG", "0.7853"))   # rad/s
+# Speed ceiling for the drive clamp. SAFETY DEFAULT for indoor operation near
+# people: 0.6 m/s / 0.4 rad/s. On 2026-12-07 the chassis at the old 2.3 m/s
+# ceiling was judged dangerously fast around people and equipment (and the
+# chassis faulted from an impact). The chassis CAN do 2.3 m/s (see HW_MAX_*
+# below); outdoor data collection may opt back in explicitly, e.g.
+#   AGILEX_MAX_LIN=2.3 AGILEX_MAX_ANG=0.7853
+MAX_LIN = float(os.environ.get("AGILEX_MAX_LIN", "0.6"))      # m/s
+MAX_ANG = float(os.environ.get("AGILEX_MAX_ANG", "0.4"))      # rad/s
 
 # Where the UI's speed slider starts. Not enforced here - the UI reads these and
-# uses them as the initial slider position.
-DEFAULT_LIN = float(os.environ.get("AGILEX_DEFAULT_LIN", "0.5"))
-DEFAULT_ANG = float(os.environ.get("AGILEX_DEFAULT_ANG", "0.3"))
+# uses them as the initial slider position. First-contact speed: slow.
+DEFAULT_LIN = float(os.environ.get("AGILEX_DEFAULT_LIN", "0.25"))
+DEFAULT_ANG = float(os.environ.get("AGILEX_DEFAULT_ANG", "0.15"))
 
 # What the chassis CAN do, as opposed to what we allow. Surfaced so the UI can
 # show the ceiling next to the safe default. Overridable, and the source string
