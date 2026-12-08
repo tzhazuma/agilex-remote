@@ -1,0 +1,41 @@
+{
+  "skills": [
+    {
+      "name": "speak",
+      "description": "用本机语音包朗读一句短文本（sherpa-onnx TTS，半双工、无 AEC）。只读：不取控制租约、不产生任何运动；voice 包或模型未安装时返回 {\"ok\": false, \"error\": \"voice not configured\", \"text\": ...}，catalog 仍可先注册。TTS 文本禁用“停/别动/等一下”，避免被本地 KWS 当成停止词。stop_gate 是唯一的减法旁路，规则见框架 §13：由 voice/kws_gate.py 本地直发，不经 propose/commit。",
+      "motion": false,
+      "limit_s": 30,
+      "params": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "要朗读的短句；不能包含停止词"
+          }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listen",
+      "description": "监听一次语音输入并返回转写文本（sherpa-onnx ASR zipformer-zh）。只读：只用麦克风，不取控制租约、不产生运动；voice 包或模型未安装时返回 {\"ok\": false, \"error\": \"voice not configured\", \"timeout_s\": ...}。半双工下 TTS 结束后有约 250 ms 回声保护窗；stop_gate 不在此技能内实现，规则见框架 §13：voice/kws_gate.py 本地直发，不经 propose/commit。",
+      "motion": false,
+      "limit_s": 35,
+      "params": {
+        "type": "object",
+        "properties": {
+          "timeout_s": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 30,
+            "description": "最长监听时间，默认 5 s；超时返回 ok=false"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

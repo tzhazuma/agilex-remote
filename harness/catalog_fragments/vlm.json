@@ -1,0 +1,53 @@
+{
+  "skills": [
+    {
+      "name": "vlm_query",
+      "description": "向本地视觉后端提问（板件/人员/场景），严格校验返回的 present/bbox/bearing/confidence。只读、仅供参考：模型输出不是清场证明，也不能作为运动许可。 冷启动可能 15–30 s。",
+      "motion": false,
+      "limit_s": 150,
+      "advisory_only": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2,
+              4,
+              12
+            ]
+          },
+          "task": {
+            "type": "string",
+            "enum": [
+              "board_visible",
+              "person_present",
+              "scene_summary"
+            ]
+          },
+          "backend": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cam",
+          "task"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "vlm_health",
+      "description": "探测 models.json 中所有视觉后端的 /health，返回每个后端的可用性、模型名与延迟。只读。",
+      "motion": false,
+      "limit_s": 15,
+      "advisory_only": true,
+      "params": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ]
+}

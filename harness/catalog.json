@@ -1,0 +1,720 @@
+{
+  "version": "0.1.0",
+  "motion_enabled": false,
+  "note": "motion_enabled=false 时只允许只读技能；置 true 后仍需 propose/commit 且租约空闲",
+  "skills": [
+    {
+      "name": "board_in_camera",
+      "description": "在腕部相机里解算标定板的米制几何：标记数、每个标记的相机系位姿、平面法向与倾角、到板距离。只读，不做基座坐标声明。",
+      "motion": false,
+      "limit_s": 25,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "board_probe",
+      "description": "多腕部相机融合：同时问 cam0/cam2，按平面 RMS 与标记数择优，返回最佳视角与建议。只读。",
+      "motion": false,
+      "limit_s": 40,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cams": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "enum": [
+                0,
+                2
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "chassis_odom_probe",
+      "description": "只读探测底盘反馈：status 的 odom 字段是否可用、空闲时是否漂移、CAN 0x311 轮计数是否可读。不取租约、不发运动。",
+      "motion": false,
+      "limit_s": 30,
+      "params": {
+        "type": "object",
+        "properties": {
+          "samples": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10
+          },
+          "check_can": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "drive_distance",
+      "description": "底盘闭环直线行驶：按 odom_x/odom_y 欧氏位移判断到达，容差 5 mm；odom 不可用时拒绝启动，结束（含异常）必发零速。需要租约。",
+      "motion": true,
+      "limit_s": 20,
+      "params": {
+        "type": "object",
+        "properties": {
+          "distance_m": {
+            "type": "number",
+            "minimum": -0.25,
+            "maximum": 0.25
+          },
+          "speed_mps": {
+            "type": "number",
+            "minimum": 0.03,
+            "maximum": 0.12,
+            "default": 0.08
+          }
+        },
+        "required": [
+          "distance_m"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "drive_stop",
+      "description": "立即下发零速度，返回回执。需要租约。",
+      "motion": true,
+      "limit_s": 10,
+      "params": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "gripper",
+      "description": "夹爪相对开合，绝对值≤15°（0=闭合，70=张开）。需要租约。",
+      "motion": true,
+      "limit_s": 30,
+      "params": {
+        "type": "object",
+        "properties": {
+          "arm": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "delta_deg": {
+            "type": "number",
+            "minimum": -15,
+            "maximum": 15
+          }
+        },
+        "required": [
+          "arm",
+          "delta_deg"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listen",
+      "description": "监听一次语音输入并返回转写文本（sherpa-onnx ASR zipformer-zh）。只读：只用麦克风，不取控制租约、不产生运动；voice 包或模型未安装时返回 {\"ok\": false, \"error\": \"voice not configured\", \"timeout_s\": ...}。半双工下 TTS 结束后有约 250 ms 回声保护窗；stop_gate 不在此技能内实现，规则见框架 §13：voice/kws_gate.py 本地直发，不经 propose/commit。",
+      "motion": false,
+      "limit_s": 35,
+      "params": {
+        "type": "object",
+        "properties": {
+          "timeout_s": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 30,
+            "description": "最长监听时间，默认 5 s；超时返回 ok=false"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mocap_analyze",
+      "description": "取 N 帧送人体动捕后端（GVHMR），返回人体姿态摘要。描述人而非机器人，无重定向，仅供参考。",
+      "motion": false,
+      "limit_s": 70,
+      "advisory_only": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2,
+              4,
+              12
+            ]
+          },
+          "frames": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 16
+          },
+          "backend": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cam"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "model_health",
+      "description": "探测 models.json 里所有模型后端的 /health（VLM/VLA/世界模型/动捕）。只读。",
+      "motion": false,
+      "limit_s": 20,
+      "params": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "move_joint",
+      "description": "单关节相对运动，绝对值≤10°，按 2° 分段下发并回读。需要租约。",
+      "motion": true,
+      "limit_s": 40,
+      "params": {
+        "type": "object",
+        "properties": {
+          "arm": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "joint": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "delta_deg": {
+            "type": "number",
+            "minimum": -10,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "arm",
+          "joint",
+          "delta_deg"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "observe",
+      "description": "读取机器人紧凑状态（关节/夹爪/租约/E-STOP/fault），可选记录四路相机帧。只读。",
+      "motion": false,
+      "limit_s": 20,
+      "params": {
+        "type": "object",
+        "properties": {
+          "save_frames": {
+            "type": "boolean",
+            "default": false
+          },
+          "cams": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "enum": [
+                0,
+                2,
+                4,
+                12
+              ]
+            },
+            "default": []
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "person_3d",
+      "description": "不用深度，把人定位到**米制 3D**（臂的 base_link 系）：人站在地面上，脚踝关键点的射线与「踝高度平面」相交即得地面位置；身高与朝向由标准人体模型拟合给出（仅供参考）。只读。误差预算：踝关键点差 10 px -> 地面位置差约 5.7 cm。局限：需要脚踝被检出，若头部出画则误差会明显变大。",
+      "motion": false,
+      "limit_s": 120,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2
+            ],
+            "description": "腕部相机：0=右腕，2=左腕"
+          },
+          "image_path": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "本地图片路径（可省略 cam）。AR 合成图需同目录有 *_groundtruth.json 才能取到相机位姿"
+          },
+          "arm_base_height_m": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1.6,
+            "description": "臂基座离地高度（假设值），默认 1.05"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "person_pose",
+      "description": "在腕部相机画面里检测人并给出 17 个 COCO 关键点（肩/肘/腕/髋/膝/踝等）。后端是机器人本机的 YOLOX-s + RTMPose-m ONNX（官方 MMPose 导出，Apache-2.0），CPU 推理约 0.35 s/帧，运行在独立 venv 里，不会影响 bridge。只读：只给 2D 像素，不做米制声明（深度通道尚未接入）。",
+      "motion": false,
+      "limit_s": 120,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2
+            ],
+            "description": "腕部相机：0=右腕，2=左腕"
+          },
+          "image_path": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "本地图片路径（可省略 cam）。用于对 AR 合成帧做离线评分"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "point_target",
+      "description": "求解「机械臂指尖指向人体某 3D 点」的位姿：人体按竖直圆柱建模，指尖必须停在体轴安全球之外并与体表保持最小净空。只读：返回 J1-J6、指向误差、净空与安全门各项判定，不产生任何运动。",
+      "motion": false,
+      "limit_s": 120,
+      "params": {
+        "type": "object",
+        "properties": {
+          "arm": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "target_xyz_base": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -2.0,
+              "maximum": 2.0
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "被指关节在臂 base_link 系的三维坐标"
+          },
+          "human_center_xyz_base": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -2.0,
+              "maximum": 2.0
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "人体体轴上一点（如骨盆）在臂 base_link 系的坐标"
+          },
+          "body_radius_m": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.4,
+            "description": "人体圆柱半径，默认 0.15"
+          },
+          "body_half_height_m": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 1.0,
+            "description": "人体圆柱半高，默认 0.45"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "posture_eval",
+      "description": "判断人的动作哪里做得不对：对腕部相机画面（或本地图片）跑 2D 姿态模型，再用规则集评估肩/髋/肘高低差、膝间距相对踝间距、躯干前倾、头前引、膝屈曲角等指标。只把「左右不对称」这类与视角无关的指标标为可执行（actionable），绝对角度类只作参考。所有阈值都是文献值、未在本项目数据上标定，报告里会写明。只读，不产生运动。",
+      "motion": false,
+      "limit_s": 120,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2
+            ],
+            "description": "腕部相机：0=右腕，2=左腕"
+          },
+          "image_path": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "本地图片路径（可省略 cam）"
+          },
+          "person_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9,
+            "description": "画面里第几个人（按检测分排序），默认 0"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_markers",
+      "description": "在指定相机里检测 ArUco(DICT_4X4_50)，返回数量与归一化中心，并保存该帧。只读，不输出米制。",
+      "motion": false,
+      "limit_s": 20,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2,
+              4,
+              12
+            ]
+          }
+        },
+        "required": [
+          "cam"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_gripper",
+      "description": "夹爪定位到绝对角度 target_deg（0=闭合，70=张开），每段 5° 逼近并回读。需要租约。",
+      "motion": true,
+      "limit_s": 20,
+      "params": {
+        "type": "object",
+        "properties": {
+          "arm": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "target_deg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 70
+          }
+        },
+        "required": [
+          "arm",
+          "target_deg"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "shadow_plan",
+      "description": "生成完整的空中指示影子轨迹：guard(回 home) -> point(指向) -> hold(保持) -> return(回 home)。全程只写 JSONL，零次运动指令、不取控制租约，机器人不会动。可用于离线复核、仿真回放或与后续实机执行做逐段 diff。",
+      "motion": false,
+      "limit_s": 120,
+      "params": {
+        "type": "object",
+        "properties": {
+          "arm": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "target_xyz_base": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -2.0,
+              "maximum": 2.0
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "被指关节在臂 base_link 系的三维坐标"
+          },
+          "human_center_xyz_base": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -2.0,
+              "maximum": 2.0
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "人体体轴上一点（如骨盆）在臂 base_link 系的坐标"
+          },
+          "body_radius_m": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.4
+          },
+          "body_half_height_m": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 1.0
+          },
+          "hold_s": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 5.0,
+            "description": "指向保持时长（秒），默认 2.0"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "snapshot",
+      "description": "保存指定相机的一帧并返回尺寸/字节数。只读。",
+      "motion": false,
+      "limit_s": 15,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2,
+              4,
+              12
+            ]
+          }
+        },
+        "required": [
+          "cam"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "speak",
+      "description": "用本机语音包朗读一句短文本（sherpa-onnx TTS，半双工、无 AEC）。只读：不取控制租约、不产生任何运动；voice 包或模型未安装时返回 {\"ok\": false, \"error\": \"voice not configured\", \"text\": ...}，catalog 仍可先注册。TTS 文本禁用“停/别动/等一下”，避免被本地 KWS 当成停止词。stop_gate 是唯一的减法旁路，规则见框架 §13：由 voice/kws_gate.py 本地直发，不经 propose/commit。",
+      "motion": false,
+      "limit_s": 30,
+      "params": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "要朗读的短句；不能包含停止词"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "survey_plan",
+      "description": "求解「腕部相机看向人」的机械臂位姿：全局相机(BRIO/RealSense)当前是缺席硬件，腕部相机是唯一在位的相机，把手臂摆到侦测位姿就等于得到一台全局相机。只读：返回 J1-J6 与实测取景，不产生任何运动。坐标在臂自身 base_link 系（机身安装位姿未知，故不做机身系声明）。",
+      "motion": false,
+      "limit_s": 120,
+      "params": {
+        "type": "object",
+        "properties": {
+          "arm": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ],
+            "description": "用哪条臂做侦测"
+          },
+          "distance_m": {
+            "type": "number",
+            "minimum": 1.2,
+            "maximum": 2.5,
+            "description": "人距臂基座的地面距离（米）。实测全身入画需 >=1.5，1.1-1.3 不可行"
+          },
+          "azimuth_deg": {
+            "type": "number",
+            "minimum": -60,
+            "maximum": 60,
+            "description": "人相对臂基座正前方的方位角（度）"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "turn_angle",
+      "description": "按 |angle|/0.35rad/s 估算时长的开环转向（无 yaw 反馈），结束后发零速并读状态。需要租约，且必须用标记物人工复核。",
+      "motion": true,
+      "requires_verified": true,
+      "limit_s": 10,
+      "params": {
+        "type": "object",
+        "properties": {
+          "angle_deg": {
+            "type": "number",
+            "minimum": -15,
+            "maximum": 15
+          }
+        },
+        "required": [
+          "angle_deg"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "vla_propose",
+      "description": "向 π0.5 询问动作块，返回形状/样本/耗时。输出是训练归一化空间，executable 恒为 false，仅供参考。",
+      "motion": false,
+      "limit_s": 70,
+      "advisory_only": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2,
+              4,
+              12
+            ]
+          },
+          "task": {
+            "type": "string",
+            "enum": [
+              "reach_right_edge",
+              "grasp_board"
+            ]
+          },
+          "backend": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cam"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "vlm_health",
+      "description": "探测 models.json 中所有视觉后端的 /health，返回每个后端的可用性、模型名与延迟。只读。",
+      "motion": false,
+      "limit_s": 15,
+      "advisory_only": true,
+      "params": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "vlm_query",
+      "description": "向本地视觉后端提问（板件/人员/场景），严格校验返回的 present/bbox/bearing/confidence。只读、仅供参考：模型输出不是清场证明，也不能作为运动许可。",
+      "motion": false,
+      "limit_s": 20,
+      "advisory_only": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2,
+              4,
+              12
+            ]
+          },
+          "task": {
+            "type": "string",
+            "enum": [
+              "board_visible",
+              "person_present",
+              "scene_summary"
+            ]
+          },
+          "backend": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cam",
+          "task"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "wm_evaluate",
+      "description": "向 FastWAM 询问动作块，返回形状/样本/提示词。LIBERO 7 维 EEF，无 Piper 权重，executable 恒为 false。",
+      "motion": false,
+      "limit_s": 70,
+      "advisory_only": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2,
+              4,
+              12
+            ]
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "backend": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cam"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

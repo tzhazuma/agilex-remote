@@ -1,0 +1,24 @@
+{
+  "skills": [
+    {
+      "name": "chassis_odom_probe",
+      "description": "只读探测底盘反馈：status 的 odom 字段是否可用、空闲时是否漂移、CAN 0x311 轮计数是否可读。不取租约、不发运动。",
+      "motion": false,
+      "limit_s": 30,
+      "params": {
+        "type": "object",
+        "properties": {
+          "samples": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10
+          },
+          "check_can": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

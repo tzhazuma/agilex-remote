@@ -1,0 +1,78 @@
+{
+  "version": "0.1.0",
+  "note": "motion 技能片段：与 catalog.json 同结构，可由 bridge 合并。追加到 catalog.json 的 skills 数组后生效，不要直接手改 catalog.json。",
+  "skills": [
+    {
+      "name": "move_joint",
+      "description": "单关节相对运动，绝对值≤10°，按 2° 分段下发并回读。需要租约。",
+      "motion": true,
+      "limit_s": 40,
+      "params": {
+        "type": "object",
+        "properties": {
+          "arm": {"type": "integer", "enum": [0, 1]},
+          "joint": {"type": "integer", "minimum": 0, "maximum": 5},
+          "delta_deg": {"type": "number", "minimum": -10, "maximum": 10}
+        },
+        "required": ["arm", "joint", "delta_deg"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_gripper",
+      "description": "夹爪定位到绝对角度 target_deg（0=闭合，70=张开），每段 5° 逼近并回读。需要租约。",
+      "motion": true,
+      "limit_s": 20,
+      "params": {
+        "type": "object",
+        "properties": {
+          "arm": {"type": "integer", "enum": [0, 1]},
+          "target_deg": {"type": "number", "minimum": 0, "maximum": 70}
+        },
+        "required": ["arm", "target_deg"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "drive_distance",
+      "description": "底盘闭环直线行驶：按 odom_x/odom_y 欧氏位移判断到达，容差 5 mm；odom 不可用时拒绝启动，结束（含异常）必发零速。需要租约。",
+      "motion": true,
+      "limit_s": 20,
+      "params": {
+        "type": "object",
+        "properties": {
+          "distance_m": {"type": "number", "minimum": -0.25, "maximum": 0.25},
+          "speed_mps": {"type": "number", "minimum": 0.03, "maximum": 0.12, "default": 0.08}
+        },
+        "required": ["distance_m"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "drive_stop",
+      "description": "立即下发零速度，返回回执。需要租约。",
+      "motion": true,
+      "limit_s": 10,
+      "params": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "turn_angle",
+      "description": "按 |angle|/0.35rad/s 估算时长的开环转向（无 yaw 反馈），结束后发零速并读状态。需要租约，且必须用标记物人工复核。",
+      "motion": true,
+      "requires_verified": true,
+      "limit_s": 10,
+      "params": {
+        "type": "object",
+        "properties": {
+          "angle_deg": {"type": "number", "minimum": -15, "maximum": 15}
+        },
+        "required": ["angle_deg"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

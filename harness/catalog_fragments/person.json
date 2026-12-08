@@ -1,0 +1,121 @@
+{
+  "skills": [
+    {
+      "name": "survey_plan",
+      "description": "求解「腕部相机看向人」的机械臂位姿：全局相机(BRIO/RealSense)当前是缺席硬件，腕部相机是唯一在位的相机，把手臂摆到侦测位姿就等于得到一台全局相机。只读：返回 J1-J6 与实测取景，不产生任何运动。坐标在臂自身 base_link 系（机身安装位姿未知，故不做机身系声明）。",
+      "motion": false,
+      "limit_s": 120,
+      "params": {
+        "type": "object",
+        "properties": {
+          "arm": {
+            "type": "string",
+            "enum": ["left", "right"],
+            "description": "用哪条臂做侦测"
+          },
+          "distance_m": {
+            "type": "number",
+            "minimum": 1.2,
+            "maximum": 2.5,
+            "description": "人距臂基座的地面距离（米）。实测全身入画需 >=1.5，1.1-1.3 不可行"
+          },
+          "azimuth_deg": {
+            "type": "number",
+            "minimum": -60,
+            "maximum": 60,
+            "description": "人相对臂基座正前方的方位角（度）"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "point_target",
+      "description": "求解「机械臂指尖指向人体某 3D 点」的位姿：人体按竖直圆柱建模，指尖必须停在体轴安全球之外并与体表保持最小净空。只读：返回 J1-J6、指向误差、净空与安全门各项判定，不产生任何运动。",
+      "motion": false,
+      "limit_s": 120,
+      "params": {
+        "type": "object",
+        "properties": {
+          "arm": {
+            "type": "string",
+            "enum": ["left", "right"]
+          },
+          "target_xyz_base": {
+            "type": "array",
+            "items": {"type": "number", "minimum": -2.0, "maximum": 2.0},
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "被指关节在臂 base_link 系的三维坐标"
+          },
+          "human_center_xyz_base": {
+            "type": "array",
+            "items": {"type": "number", "minimum": -2.0, "maximum": 2.0},
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "人体体轴上一点（如骨盆）在臂 base_link 系的坐标"
+          },
+          "body_radius_m": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.40,
+            "description": "人体圆柱半径，默认 0.15"
+          },
+          "body_half_height_m": {
+            "type": "number",
+            "minimum": 0.20,
+            "maximum": 1.00,
+            "description": "人体圆柱半高，默认 0.45"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "shadow_plan",
+      "description": "生成完整的空中指示影子轨迹：guard(回 home) -> point(指向) -> hold(保持) -> return(回 home)。全程只写 JSONL，零次运动指令、不取控制租约，机器人不会动。可用于离线复核、仿真回放或与后续实机执行做逐段 diff。",
+      "motion": false,
+      "limit_s": 120,
+      "params": {
+        "type": "object",
+        "properties": {
+          "arm": {
+            "type": "string",
+            "enum": ["left", "right"]
+          },
+          "target_xyz_base": {
+            "type": "array",
+            "items": {"type": "number", "minimum": -2.0, "maximum": 2.0},
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "被指关节在臂 base_link 系的三维坐标"
+          },
+          "human_center_xyz_base": {
+            "type": "array",
+            "items": {"type": "number", "minimum": -2.0, "maximum": 2.0},
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "人体体轴上一点（如骨盆）在臂 base_link 系的坐标"
+          },
+          "body_radius_m": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.40
+          },
+          "body_half_height_m": {
+            "type": "number",
+            "minimum": 0.20,
+            "maximum": 1.00
+          },
+          "hold_s": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 5.0,
+            "description": "指向保持时长（秒），默认 2.0"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

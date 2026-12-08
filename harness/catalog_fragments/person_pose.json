@@ -1,0 +1,26 @@
+{
+  "skills": [
+    {
+      "name": "person_pose",
+      "description": "在腕部相机画面里检测人并给出 17 个 COCO 关键点（肩/肘/腕/髋/膝/踝等）。后端是机器人本机的 YOLOX-s + RTMPose-m ONNX（官方 MMPose 导出，Apache-2.0），CPU 推理约 0.35 s/帧，运行在独立 venv 里，不会影响 bridge。只读：只给 2D 像素，不做米制声明（深度通道尚未接入）。",
+      "motion": false,
+      "limit_s": 120,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [0, 2],
+            "description": "腕部相机：0=右腕，2=左腕"
+          },
+          "image_path": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "本地图片路径（可省略 cam）。用于对 AR 合成帧做离线评分"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

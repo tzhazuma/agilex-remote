@@ -1,0 +1,54 @@
+{
+  "_comment": "Model backends reachable from the robot. Every entry is advisory: /infer returns advisory_only and usable_for_motion flags, and bridge never reads these results in motion preflight.",
+  "schema_version": 1,
+  "default": "lan-5090-vlm",
+  "backends": {
+    "robot-local": {
+      "url": "http://127.0.0.1:8791",
+      "kind": "vlm",
+      "model": "qwen3.5-2b",
+      "note": "on-robot 4060 8GB; only viable once a small checkpoint is provisioned"
+    },
+    "lan-5090-vlm": {
+      "url": "http://10.19.138.148:8791",
+      "kind": "vlm",
+      "model": "Qwen3.5-4B",
+      "note": "verified end-to-end 3.8 s round-trip from the robot"
+    },
+    "lan-5090-vla": {
+      "url": "http://10.19.138.148:8792",
+      "kind": "vla",
+      "model": "pi05_base",
+      "note": "action chunks only; no Piper normalisation, so not executable"
+    },
+    "lan-5090-world": {
+      "url": "http://10.19.138.148:8792",
+      "kind": "world",
+      "model": "FastWAM-libero",
+      "note": "LIBERO 7-DoF EEF actions; no Piper checkpoint"
+    },
+    "lan-5090-mocap": {
+      "url": "http://10.19.138.148:8793",
+      "kind": "mocap",
+      "model": "GVHMR",
+      "note": "single-person video to SMPL; perception only, no control path"
+    }
+  },
+  "tasks": {
+    "vlm": [
+      "board_visible",
+      "person_present",
+      "scene_summary"
+    ],
+    "vla": [
+      "reach_right_edge",
+      "grasp_board"
+    ],
+    "world": [
+      "predict_actions"
+    ],
+    "mocap": [
+      "body_pose"
+    ]
+  }
+}

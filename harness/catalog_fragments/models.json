@@ -1,0 +1,114 @@
+{
+  "skills": [
+    {
+      "name": "vla_propose",
+      "description": "向 π0.5 询问动作块，返回形状/样本/耗时。输出是训练归一化空间，executable 恒为 false，仅供参考。 首次/换模型调用可能 60–100 s，规划器应先查 model_health 的 resident。",
+      "motion": false,
+      "limit_s": 200,
+      "advisory_only": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2,
+              4,
+              12
+            ]
+          },
+          "task": {
+            "type": "string",
+            "enum": [
+              "reach_right_edge",
+              "grasp_board"
+            ]
+          },
+          "backend": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cam"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "wm_evaluate",
+      "description": "向 FastWAM 询问动作块，返回形状/样本/提示词。LIBERO 7 维 EEF，无 Piper 权重，executable 恒为 false。 首次/换模型调用可能 60–100 s，规划器应先查 model_health 的 resident。",
+      "motion": false,
+      "limit_s": 200,
+      "advisory_only": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2,
+              4,
+              12
+            ]
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "backend": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cam"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mocap_analyze",
+      "description": "取 N 帧送人体动捕后端（GVHMR），返回人体姿态摘要。描述人而非机器人，无重定向，仅供参考。 首次/换模型调用可能 60–100 s，规划器应先查 model_health 的 resident。",
+      "motion": false,
+      "limit_s": 200,
+      "advisory_only": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2,
+              4,
+              12
+            ]
+          },
+          "frames": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 16
+          },
+          "backend": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cam"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "model_health",
+      "description": "探测 models.json 里所有模型后端的 /health（VLM/VLA/世界模型/动捕）。只读。",
+      "motion": false,
+      "limit_s": 20,
+      "params": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ]
+}

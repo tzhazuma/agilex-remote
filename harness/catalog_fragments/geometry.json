@@ -1,0 +1,45 @@
+{
+  "skills": [
+    {
+      "name": "board_in_camera",
+      "description": "在腕部相机里解算标定板的米制几何：标记数、每个标记的相机系位姿、平面法向与倾角、到板距离。只读，不做基座坐标声明。",
+      "motion": false,
+      "limit_s": 25,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "board_probe",
+      "description": "多腕部相机融合：同时问 cam0/cam2，按平面 RMS 与标记数择优，返回最佳视角与建议。只读。",
+      "motion": false,
+      "limit_s": 40,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cams": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "enum": [
+                0,
+                2
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "skills": [
+    {
+      "name": "person_3d",
+      "description": "不用深度，把人定位到**米制 3D**（臂的 base_link 系）：人站在地面上，脚踝关键点的射线与「踝高度平面」相交即得地面位置；身高与朝向由标准人体模型拟合给出（仅供参考）。只读。误差预算：踝关键点差 10 px -> 地面位置差约 5.7 cm。局限：需要脚踝被检出，若头部出画则误差会明显变大。",
+      "motion": false,
+      "limit_s": 120,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {"type": "integer", "enum": [0, 2], "description": "腕部相机：0=右腕，2=左腕"},
+          "image_path": {"type": "string", "maxLength": 512, "description": "本地图片路径（可省略 cam）。AR 合成图需同目录有 *_groundtruth.json 才能取到相机位姿"},
+          "arm_base_height_m": {"type": "number", "minimum": 0.5, "maximum": 1.6, "description": "臂基座离地高度（假设值），默认 1.05"}
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# backend/model_server.py itself needs only the Python standard library.
+# Only backend/runner.py (the optional --plugin inference path) needs these.
+# Install them into a separate interpreter and point VLM_PYTHON at it; do NOT
+# install this into the robot's system Python.
+#
+# torch            # inference runtime; use the CUDA build matching the GPU
+# transformers     # AutoProcessor / AutoModelForImageTextToText
+# pillow           # image decoding for runner.py
+# accelerate       # required by device_map="auto"

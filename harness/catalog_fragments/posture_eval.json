@@ -1,0 +1,41 @@
+{
+  "skills": [
+    {
+      "name": "posture_eval",
+      "description": "判断人的动作哪里做得不对：对腕部相机画面（或本地图片）跑 2D 姿态模型，再用规则集评估肩/髋/肘高低差、膝间距相对踝间距、躯干前倾、头前引、膝屈曲角等指标。只把「左右不对称」这类与视角无关的指标标为可执行（actionable），绝对角度类只作参考。所有阈值都是文献值、未在本项目数据上标定，报告里会写明。只读，不产生运动。",
+      "motion": false,
+      "limit_s": 120,
+      "params": {
+        "type": "object",
+        "properties": {
+          "cam": {
+            "type": "integer",
+            "enum": [
+              0,
+              2
+            ],
+            "description": "腕部相机：0=右腕，2=左腕"
+          },
+          "image_path": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "本地图片路径（可省略 cam）"
+          },
+          "person_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9,
+            "description": "画面里第几个人（按检测分排序），默认 0"
+          },
+          "image_roll_deg": {
+            "type": "number",
+            "minimum": -90.0,
+            "maximum": 90.0,
+            "description": "图像滚转角（度）。省略时自动从相机位姿算出：实时帧用 FK+手眼，离线图用同目录的 *_groundtruth.json"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}
