@@ -1,0 +1,169 @@
+{
+  "ok": true,
+  "image": "/tmp/rehearse_live_left.jpg",
+  "arm": "left",
+  "live": {
+    "joints_deg": [
+      24.21,
+      0.9,
+      -0.62,
+      -51.79,
+      12.33,
+      30.82
+    ],
+    "frame": "/tmp/rehearse_live_left.jpg",
+    "he_control_ready": true,
+    "he_loo_mm_mean": 2.552775986080625
+  },
+  "survey": {
+    "feasible": true,
+    "joints_deg": [
+      -40.64,
+      90.0,
+      -31.83,
+      -36.47,
+      -65.08,
+      73.39
+    ],
+    "camera_height_m": 1.3273,
+    "camera_to_human_m": 1.4498,
+    "pointing_axis_error_deg": 1.524
+  },
+  "pose": {
+    "count": 2,
+    "timing_s": {
+      "model_load": 0.253,
+      "detect": 0.106,
+      "pose": 0.045,
+      "total": 0.403
+    },
+    "box": [
+      324.63,
+      2.06,
+      632.9,
+      478.82
+    ],
+    "score": 0.3756,
+    "mean_keypoint_score": 0.2786
+  },
+  "posture": {
+    "image_roll_deg": 23.46,
+    "summary": {
+      "metrics_computed": 2,
+      "flagged": 1,
+      "actionable_flagged": 0,
+      "actionable_metrics": [],
+      "view_dependent_flagged": [
+        "knee_gap_vs_ankle_gap"
+      ]
+    },
+    "flagged": [
+      {
+        "metric": "knee_gap_vs_ankle_gap",
+        "label": "膝间距相对踝间距（膝内扣/外翻）",
+        "value": 0.729,
+        "unit": "fraction",
+        "severity": "severe",
+        "view_dependent": true
+      }
+    ],
+    "notes": [
+      "image roll 23.5 deg removed before comparing verticals",
+      "keypoints below score 0.25 were ignored: left_elbow, left_hip, right_ear, right_elbow, right_hip, right_shoulder, right_wrist",
+      "shoulder_tilt_asymmetry: missing right_shoulder",
+      "hip_tilt_asymmetry: missing left_hip,right_hip",
+      "arm_drop_asymmetry: missing left_elbow,right_elbow",
+      "head_forward_offset: missing right_shoulder",
+      "knee_flexion_2d_deg(left): missing left_hip",
+      "knee_flexion_2d_deg(right): missing right_hip"
+    ]
+  },
+  "person_3d": {
+    "ok": true,
+    "position_base_m": [
+      1.6137,
+      -0.2636
+    ],
+    "position_source": "floor constraint (ankle plane)",
+    "body_scale": null,
+    "squat_est": null,
+    "facing_deg": 168.51,
+    "reproj_rms_px": 1737.1,
+    "fit_quality": "poor",
+    "joints_3d": {
+      "nose": [
+        1.731,
+        0.3134,
+        0.3764
+      ],
+      "left_eye": [
+        1.7313,
+        0.3148,
+        0.4042
+      ],
+      "right_eye": [
+        1.7443,
+        0.379,
+        0.5273
+      ],
+      "left_ear": [
+        1.7359,
+        0.3378,
+        0.5397
+      ],
+      "right_ear": [
+        1.6017,
+        -0.3229,
+        0.7395
+      ],
+      "left_shoulder": [
+        1.6394,
+        -0.1373,
+        0.5167
+      ],
+      "right_shoulder": [
+        1.6896,
+        0.1098,
+        0.4042
+      ],
+      "left_elbow": [
+        1.6161,
+        -0.2516,
+        0.4142
+      ],
+      "left_wrist": [
+        1.5635,
+        -0.5107,
+        0.1045
+      ],
+      "right_wrist": [
+        1.5674,
+        -0.4914,
+        0.116
+      ],
+      "left_knee": [
+        1.5706,
+        -0.4757,
+        -0.4997
+      ],
+      "right_knee": [
+        1.5909,
+        -0.3756,
+        -0.5586
+      ],
+      "left_ankle": [
+        1.6644,
+        -0.0141,
+        -0.9101
+      ],
+      "right_ankle": [
+        1.566,
+        -0.4982,
+        -1.0263
+      ]
+    }
+  },
+  "target_joints": [],
+  "pointing": [],
+  "verdict": "nothing actionable"
+}

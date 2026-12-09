@@ -1,0 +1,186 @@
+{
+  "ok": true,
+  "cam": 2,
+  "markers": 10,
+  "valid": true,
+  "marker_side_m": 0.0387,
+  "plane": {
+    "normal_cam": [
+      0.0542,
+      0.3801,
+      -0.9233
+    ],
+    "centre_cam_m": [
+      0.2491,
+      -0.2722,
+      0.864
+    ],
+    "rms_mm": 6.34,
+    "tilt_deg_from_optical_axis": 22.6
+  },
+  "distance_m": {
+    "min": 0.8917,
+    "max": 1.0173,
+    "mean": 0.9493
+  },
+  "detail": [
+    {
+      "id": 0,
+      "tvec_m": [
+        0.3189,
+        -0.1817,
+        0.9023
+      ],
+      "distance_m": 0.9741,
+      "normal_cam": [
+        -0.0152,
+        0.4416,
+        -0.8971
+      ],
+      "reprojection_px": 0.177
+    },
+    {
+      "id": 1,
+      "tvec_m": [
+        0.1955,
+        -0.2187,
+        0.8857
+      ],
+      "distance_m": 0.933,
+      "normal_cam": [
+        -0.4666,
+        0.1283,
+        -0.8751
+      ],
+      "reprojection_px": 0.156
+    },
+    {
+      "id": 2,
+      "tvec_m": [
+        0.0712,
+        -0.2534,
+        0.8599
+      ],
+      "distance_m": 0.8993,
+      "normal_cam": [
+        -0.0788,
+        0.0309,
+        -0.9964
+      ],
+      "reprojection_px": 0.242
+    },
+    {
+      "id": 3,
+      "tvec_m": [
+        0.4033,
+        -0.2226,
+        0.8955
+      ],
+      "distance_m": 1.0071,
+      "normal_cam": [
+        -0.7935,
+        0.0141,
+        -0.6084
+      ],
+      "reprojection_px": 0.171
+    },
+    {
+      "id": 4,
+      "tvec_m": [
+        0.2746,
+        -0.2552,
+        0.8626
+      ],
+      "distance_m": 0.9405,
+      "normal_cam": [
+        -0.6343,
+        0.1275,
+        -0.7625
+      ],
+      "reprojection_px": 0.141
+    },
+    {
+      "id": 5,
+      "tvec_m": [
+        0.156,
+        -0.2971,
+        0.8608
+      ],
+      "distance_m": 0.9239,
+      "normal_cam": [
+        -0.1097,
+        0.1172,
+        -0.987
+      ],
+      "reprojection_px": 0.049
+    },
+    {
+      "id": 6,
+      "tvec_m": [
+        0.0308,
+        -0.3279,
+        0.8287
+      ],
+      "distance_m": 0.8917,
+      "normal_cam": [
+        -0.2446,
+        0.3874,
+        -0.8889
+      ],
+      "reprojection_px": 0.122
+    },
+    {
+      "id": 7,
+      "tvec_m": [
+        0.3634,
+        -0.2989,
+        0.8662
+      ],
+      "distance_m": 0.9857,
+      "normal_cam": [
+        0.0472,
+        0.3148,
+        -0.948
+      ],
+      "reprojection_px": 0.192
+    },
+    {
+      "id": 8,
+      "tvec_m": [
+        0.2329,
+        -0.3284,
+        0.8278
+      ],
+      "distance_m": 0.9205,
+      "normal_cam": [
+        -0.607,
+        0.3183,
+        -0.7282
+      ],
+      "reprojection_px": 0.104
+    },
+    {
+      "id": 10,
+      "tvec_m": [
+        0.4447,
+        -0.3378,
+        0.8503
+      ],
+      "distance_m": 1.0173,
+      "normal_cam": [
+        -0.8189,
+        0.1896,
+        -0.5417
+      ],
+      "reprojection_px": 0.128
+    }
+  ],
+  "sources": {
+    "intrinsics": "DaBai DC1 left wrist factory intrinsics (delivery notes, 640x480)",
+    "marker_side": "right-arm hand-eye scale sweep (tvec_scale 0.91) cross-checked against the 61 mm marker-grid pitch vs the standard 60 mm ChArUco square; ~3-5% scale uncertainty"
+  },
+  "caveats": [
+    "marker side is a grid-consistency estimate, ~3-5% scale uncertainty",
+    "plane RMS rises when markers are near the image border (lens model)"
+  ]
+}

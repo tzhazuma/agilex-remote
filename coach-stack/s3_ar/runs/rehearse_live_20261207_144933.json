@@ -1,0 +1,432 @@
+{
+  "ok": true,
+  "image": "/tmp/rehearse_live_left.jpg",
+  "arm": "left",
+  "live": {
+    "joints_deg": [
+      24.21,
+      0.9,
+      -0.62,
+      -51.79,
+      12.33,
+      30.82
+    ],
+    "frame": "/tmp/rehearse_live_left.jpg",
+    "he_control_ready": true,
+    "he_loo_mm_mean": 2.552775986080625
+  },
+  "survey": {
+    "feasible": true,
+    "joints_deg": [
+      -40.64,
+      90.0,
+      -31.83,
+      -36.47,
+      -65.08,
+      73.39
+    ],
+    "camera_height_m": 1.3273,
+    "camera_to_human_m": 1.4498,
+    "pointing_axis_error_deg": 1.524
+  },
+  "pose": {
+    "count": 1,
+    "timing_s": {
+      "model_load": 0.269,
+      "detect": 0.096,
+      "pose": 0.017,
+      "total": 0.383
+    },
+    "box": [
+      276.94,
+      -0.11,
+      636.96,
+      472.95
+    ],
+    "score": 0.6535,
+    "mean_keypoint_score": 0.3859
+  },
+  "posture": {
+    "image_roll_deg": 23.46,
+    "summary": {
+      "metrics_computed": 9,
+      "flagged": 3,
+      "actionable_flagged": 3,
+      "actionable_metrics": [
+        "shoulder_tilt_asymmetry",
+        "hip_tilt_asymmetry",
+        "arm_drop_asymmetry"
+      ],
+      "view_dependent_flagged": []
+    },
+    "flagged": [
+      {
+        "metric": "shoulder_tilt_asymmetry",
+        "label": "肩高低差（左右不对称）",
+        "value": 0.386,
+        "unit": "ratio_of_lateral_extent",
+        "severity": "severe",
+        "view_dependent": false
+      },
+      {
+        "metric": "hip_tilt_asymmetry",
+        "label": "髋高低差（左右不对称）",
+        "value": 0.193,
+        "unit": "ratio_of_lateral_extent",
+        "severity": "severe",
+        "view_dependent": false
+      },
+      {
+        "metric": "arm_drop_asymmetry",
+        "label": "肘高低差（左右不对称）",
+        "value": 0.292,
+        "unit": "ratio_of_lateral_extent",
+        "severity": "mild",
+        "view_dependent": false
+      }
+    ],
+    "notes": [
+      "image roll 23.5 deg removed before comparing verticals",
+      "keypoints below score 0.25 were ignored: right_eye"
+    ]
+  },
+  "person_3d": {
+    "ok": true,
+    "position_base_m": [
+      1.6239,
+      -0.4055
+    ],
+    "position_source": "floor constraint (ankle plane)",
+    "body_scale": null,
+    "squat_est": null,
+    "facing_deg": 163.61,
+    "reproj_rms_px": 2358.24,
+    "fit_quality": "poor",
+    "joints_3d": {
+      "nose": [
+        1.7648,
+        0.0735,
+        0.6549
+      ],
+      "left_eye": [
+        1.8421,
+        0.3362,
+        0.5824
+      ],
+      "right_eye": [
+        1.7657,
+        0.0765,
+        0.6541
+      ],
+      "left_ear": [
+        1.8022,
+        0.2006,
+        0.6198
+      ],
+      "right_ear": [
+        1.7397,
+        -0.012,
+        0.6785
+      ],
+      "left_shoulder": [
+        1.8304,
+        0.2963,
+        0.3835
+      ],
+      "right_shoulder": [
+        1.712,
+        -0.1062,
+        0.5058
+      ],
+      "left_elbow": [
+        1.8482,
+        0.3569,
+        0.1893
+      ],
+      "right_elbow": [
+        1.6629,
+        -0.273,
+        0.3638
+      ],
+      "left_wrist": [
+        1.8685,
+        0.4257,
+        -0.1098
+      ],
+      "right_wrist": [
+        1.5863,
+        -0.5332,
+        0.0807
+      ],
+      "left_hip": [
+        1.7512,
+        0.0272,
+        -0.2338
+      ],
+      "right_hip": [
+        1.6636,
+        -0.2706,
+        -0.133
+      ],
+      "left_knee": [
+        1.681,
+        -0.2114,
+        -0.8622
+      ],
+      "right_knee": [
+        1.6173,
+        -0.428,
+        -0.7622
+      ],
+      "left_ankle": [
+        1.6448,
+        -0.3345,
+        -0.8572
+      ],
+      "right_ankle": [
+        1.6027,
+        -0.4775,
+        -1.0845
+      ]
+    }
+  },
+  "target_joints": [
+    "left_elbow",
+    "left_hip",
+    "left_shoulder",
+    "right_elbow",
+    "right_hip",
+    "right_shoulder"
+  ],
+  "pointing": [
+    {
+      "joint": "left_elbow",
+      "target_xyz_base": [
+        1.8482,
+        0.3569,
+        0.1893
+      ],
+      "feasible": true,
+      "pointing_error_deg": 0.413,
+      "fingertip_clearance_m": 1.6645,
+      "fingertip_to_body_axis_m": 1.8145,
+      "joints_deg": [
+        116.19,
+        125.95,
+        -161.25,
+        16.76,
+        -51.33,
+        -36.01
+      ],
+      "gate": {
+        "bubble_radius_m": 0.6,
+        "min_clearance_m": 0.15,
+        "outside_bubble": true,
+        "clearance_ok": true,
+        "within_reach": true,
+        "pointing_ok": true,
+        "pass": true
+      }
+    },
+    {
+      "joint": "left_hip",
+      "target_xyz_base": [
+        1.7512,
+        0.0272,
+        -0.2338
+      ],
+      "feasible": true,
+      "pointing_error_deg": 0.48,
+      "fingertip_clearance_m": 1.4765,
+      "fingertip_to_body_axis_m": 1.6265,
+      "joints_deg": [
+        73.79,
+        179.91,
+        -149.66,
+        2.89,
+        -0.39,
+        4.73
+      ],
+      "gate": {
+        "bubble_radius_m": 0.6,
+        "min_clearance_m": 0.15,
+        "outside_bubble": true,
+        "clearance_ok": true,
+        "within_reach": true,
+        "pointing_ok": true,
+        "pass": true
+      }
+    },
+    {
+      "joint": "left_shoulder",
+      "target_xyz_base": [
+        1.8304,
+        0.2963,
+        0.3835
+      ],
+      "feasible": true,
+      "pointing_error_deg": 0.271,
+      "fingertip_clearance_m": 1.1886,
+      "fingertip_to_body_axis_m": 1.3386,
+      "joints_deg": [
+        8.31,
+        124.02,
+        -34.98,
+        -73.1,
+        -23.87,
+        -17.93
+      ],
+      "gate": {
+        "bubble_radius_m": 0.6,
+        "min_clearance_m": 0.15,
+        "outside_bubble": true,
+        "clearance_ok": true,
+        "within_reach": true,
+        "pointing_ok": true,
+        "pass": true
+      }
+    },
+    {
+      "joint": "right_elbow",
+      "target_xyz_base": [
+        1.6629,
+        -0.273,
+        0.3638
+      ],
+      "feasible": true,
+      "pointing_error_deg": 0.42,
+      "fingertip_clearance_m": 1.3594,
+      "fingertip_to_body_axis_m": 1.5094,
+      "joints_deg": [
+        -87.98,
+        49.49,
+        -57.44,
+        -76.93,
+        4.35,
+        -107.38
+      ],
+      "gate": {
+        "bubble_radius_m": 0.6,
+        "min_clearance_m": 0.15,
+        "outside_bubble": true,
+        "clearance_ok": true,
+        "within_reach": true,
+        "pointing_ok": true,
+        "pass": true
+      }
+    },
+    {
+      "joint": "right_hip",
+      "target_xyz_base": [
+        1.6636,
+        -0.2706,
+        -0.133
+      ],
+      "feasible": true,
+      "pointing_error_deg": 0.465,
+      "fingertip_clearance_m": 1.2729,
+      "fingertip_to_body_axis_m": 1.4229,
+      "joints_deg": [
+        32.32,
+        93.39,
+        -28.38,
+        13.13,
+        35.18,
+        -54.7
+      ],
+      "gate": {
+        "bubble_radius_m": 0.6,
+        "min_clearance_m": 0.15,
+        "outside_bubble": true,
+        "clearance_ok": true,
+        "within_reach": true,
+        "pointing_ok": true,
+        "pass": true
+      }
+    },
+    {
+      "joint": "right_shoulder",
+      "target_xyz_base": [
+        1.712,
+        -0.1062,
+        0.5058
+      ],
+      "feasible": true,
+      "pointing_error_deg": 0.325,
+      "fingertip_clearance_m": 1.3499,
+      "fingertip_to_body_axis_m": 1.4999,
+      "joints_deg": [
+        -93.2,
+        118.18,
+        -120.46,
+        -66.5,
+        -16.21,
+        -108.29
+      ],
+      "gate": {
+        "bubble_radius_m": 0.6,
+        "min_clearance_m": 0.15,
+        "outside_bubble": true,
+        "clearance_ok": true,
+        "within_reach": true,
+        "pointing_ok": true,
+        "pass": true
+      }
+    }
+  ],
+  "shadow": {
+    "gate": {
+      "bubble_radius_m": 0.6,
+      "min_clearance_m": 0.15,
+      "outside_bubble": true,
+      "clearance_ok": true,
+      "within_reach": true,
+      "pointing_ok": true,
+      "pass": true
+    },
+    "steps": [
+      {
+        "step": "guard",
+        "joints_deg": [
+          -0.3,
+          0.2,
+          -5.97,
+          -88.97,
+          12.27,
+          9.97
+        ],
+        "duration_s": null
+      },
+      {
+        "step": "point",
+        "joints_deg": [
+          8.31,
+          124.02,
+          -34.98,
+          -73.1,
+          -23.87,
+          -17.93
+        ],
+        "duration_s": null
+      },
+      {
+        "step": "hold",
+        "joints_deg": null,
+        "duration_s": 2.0
+      },
+      {
+        "step": "return",
+        "joints_deg": [
+          -0.3,
+          0.2,
+          -5.97,
+          -88.97,
+          12.27,
+          9.97
+        ],
+        "duration_s": null
+      }
+    ]
+  },
+  "verdict": "would point at left_elbow, left_hip, left_shoulder, right_elbow, right_hip, right_shoulder"
+}

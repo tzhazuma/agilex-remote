@@ -1,0 +1,111 @@
+{
+  "ok": true,
+  "cam": 2,
+  "markers": 5,
+  "valid": true,
+  "marker_side_m": 0.0387,
+  "plane": {
+    "normal_cam": [
+      -0.2904,
+      -0.052,
+      -0.9555
+    ],
+    "centre_cam_m": [
+      0.4343,
+      0.0913,
+      0.8384
+    ],
+    "rms_mm": 3.24,
+    "tilt_deg_from_optical_axis": 17.2
+  },
+  "distance_m": {
+    "min": 0.9413,
+    "max": 0.9678,
+    "mean": 0.9548
+  },
+  "detail": [
+    {
+      "id": 5,
+      "tvec_m": [
+        0.4745,
+        0.2108,
+        0.8167
+      ],
+      "distance_m": 0.9678,
+      "normal_cam": [
+        -0.4331,
+        -0.4401,
+        -0.7866
+      ],
+      "reprojection_px": 0.085
+    },
+    {
+      "id": 6,
+      "tvec_m": [
+        0.3629,
+        0.1558,
+        0.8544
+      ],
+      "distance_m": 0.9413,
+      "normal_cam": [
+        -0.3029,
+        0.009,
+        -0.953
+      ],
+      "reprojection_px": 0.193
+    },
+    {
+      "id": 9,
+      "tvec_m": [
+        0.4489,
+        0.1257,
+        0.838
+      ],
+      "distance_m": 0.959,
+      "normal_cam": [
+        -0.4105,
+        -0.1968,
+        -0.8904
+      ],
+      "reprojection_px": 0.146
+    },
+    {
+      "id": 13,
+      "tvec_m": [
+        0.4174,
+        0.0402,
+        0.848
+      ],
+      "distance_m": 0.946,
+      "normal_cam": [
+        -0.489,
+        0.1884,
+        -0.8517
+      ],
+      "reprojection_px": 0.133
+    },
+    {
+      "id": 20,
+      "tvec_m": [
+        0.4677,
+        -0.076,
+        0.8351
+      ],
+      "distance_m": 0.9601,
+      "normal_cam": [
+        -0.3267,
+        -0.1767,
+        -0.9285
+      ],
+      "reprojection_px": 0.163
+    }
+  ],
+  "sources": {
+    "intrinsics": "DaBai DC1 left wrist factory intrinsics (delivery notes, 640x480)",
+    "marker_side": "right-arm hand-eye scale sweep (tvec_scale 0.91) cross-checked against the 61 mm marker-grid pitch vs the standard 60 mm ChArUco square; ~3-5% scale uncertainty"
+  },
+  "caveats": [
+    "marker side is a grid-consistency estimate, ~3-5% scale uncertainty",
+    "plane RMS rises when markers are near the image border (lens model)"
+  ]
+}

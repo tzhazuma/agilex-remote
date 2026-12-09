@@ -1,0 +1,19 @@
+{
+  "skills": [
+    {
+      "name": "rehearse",
+      "description": "离线演练整条「健身教练」链：抓当前腕部画面(live)或给定图片 -> 2D 姿态 -> 姿态评估(图像滚转补偿) -> 单目米制 3D 定位 -> 指向位姿+安全门 -> guard/point/hold/return 影子轨迹。输出「机器人会怎么做」的完整报告。全程只读，机器人不动。live 模式的相机位姿由 /state 关节角 + FK + 手眼标定实时算出。",
+      "motion": false,
+      "limit_s": 180,
+      "params": {
+        "type": "object",
+        "properties": {
+          "arm": {"type": "string", "enum": ["left", "right"], "description": "用哪条臂，默认 left（右臂腕部相机当前离线，live 模式会失败）"},
+          "image_path": {"type": "string", "maxLength": 512, "description": "本地图片路径（可省略 = live 抓当前帧）。AR 合成帧需配套 groundtruth"},
+          "groundtruth": {"type": "string", "maxLength": 512, "description": "AR 帧的 *_groundtruth.json（提供相机位姿）"}
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

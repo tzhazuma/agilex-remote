@@ -1,0 +1,81 @@
+{
+  "ok": true,
+  "cam": 0,
+  "markers": 3,
+  "valid": true,
+  "marker_side_m": 0.0387,
+  "plane": {
+    "normal_cam": [
+      -0.4564,
+      0.3742,
+      -0.8073
+    ],
+    "centre_cam_m": [
+      0.1829,
+      -0.2648,
+      0.7443
+    ],
+    "rms_mm": 0.0,
+    "tilt_deg_from_optical_axis": 36.2
+  },
+  "distance_m": {
+    "min": 0.7915,
+    "max": 0.8449,
+    "mean": 0.8154
+  },
+  "detail": [
+    {
+      "id": 0,
+      "tvec_m": [
+        0.1979,
+        -0.2381,
+        0.7482
+      ],
+      "distance_m": 0.8097,
+      "normal_cam": [
+        0.0082,
+        0.3115,
+        -0.9502
+      ],
+      "reprojection_px": 0.108
+    },
+    {
+      "id": 1,
+      "tvec_m": [
+        0.0827,
+        -0.2907,
+        0.789
+      ],
+      "distance_m": 0.8449,
+      "normal_cam": [
+        -0.3989,
+        0.3491,
+        -0.848
+      ],
+      "reprojection_px": 0.345
+    },
+    {
+      "id": 3,
+      "tvec_m": [
+        0.2681,
+        -0.2657,
+        0.6957
+      ],
+      "distance_m": 0.7915,
+      "normal_cam": [
+        -0.3967,
+        0.5162,
+        -0.7591
+      ],
+      "reprojection_px": 0.019
+    }
+  ],
+  "sources": {
+    "intrinsics": "DaBai DC1 factory values as published for the left wrist; assumed identical for the right wrist module. Right-arm hand-eye LOO (5.14 mm / 1.97 deg) is consistent with this assumption but does not prove it.",
+    "marker_side": "right-arm hand-eye scale sweep (tvec_scale 0.91) cross-checked against the 61 mm marker-grid pitch vs the standard 60 mm ChArUco square; ~3-5% scale uncertainty"
+  },
+  "caveats": [
+    "marker side is a grid-consistency estimate, ~3-5% scale uncertainty",
+    "plane RMS rises when markers are near the image border (lens model)"
+  ]
+}

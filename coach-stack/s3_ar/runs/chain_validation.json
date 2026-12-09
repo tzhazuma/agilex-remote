@@ -1,0 +1,248 @@
+{
+  "summary": {
+    "arm": "left",
+    "marker_id": 23,
+    "poses_total": 9,
+    "poses_ok": 9,
+    "poses_failed": [],
+    "marker_base_mean": [
+      0.32994,
+      -0.16528,
+      0.53469
+    ],
+    "marker_base_spread_mm": {
+      "mean": 2.616,
+      "max": 5.224,
+      "std_mm": [
+        2.194,
+        1.739,
+        1.338
+      ]
+    },
+    "stored_in_handeeye_solution": [
+      0.3300497133241095,
+      -0.1647439207666896,
+      0.5239328898123511
+    ],
+    "deviation_from_stored_mm": 10.767,
+    "mean_reproj_err_px": 0.27
+  },
+  "rows": [
+    {
+      "pose": "pose00_baseline",
+      "status": "ok",
+      "joints_deg": [
+        -0.299,
+        0.198,
+        -25.927,
+        -68.944,
+        12.27,
+        9.97
+      ],
+      "marker_base_xyz": [
+        0.33098,
+        -0.16549,
+        0.53398
+      ],
+      "marker_cam_xyz": [
+        0.06137,
+        -0.00641,
+        0.38247
+      ],
+      "reproj_err_px": 0.052,
+      "dist_to_cam_m": 0.3874
+    },
+    {
+      "pose": "pose01_j4_plus6",
+      "status": "ok",
+      "joints_deg": [
+        -0.299,
+        0.198,
+        -25.927,
+        -62.998,
+        12.27,
+        9.97
+      ],
+      "marker_base_xyz": [
+        0.33001,
+        -0.16574,
+        0.5344
+      ],
+      "marker_cam_xyz": [
+        0.0774,
+        -0.01311,
+        0.37787
+      ],
+      "reproj_err_px": 0.417,
+      "dist_to_cam_m": 0.3859
+    },
+    {
+      "pose": "pose02_j5_plus8",
+      "status": "ok",
+      "joints_deg": [
+        -0.299,
+        0.198,
+        -25.927,
+        -62.998,
+        20.187,
+        9.97
+      ],
+      "marker_base_xyz": [
+        0.3265,
+        -0.16194,
+        0.53262
+      ],
+      "marker_cam_xyz": [
+        0.06507,
+        -0.07698,
+        0.35282
+      ],
+      "reproj_err_px": 0.471,
+      "dist_to_cam_m": 0.3669
+    },
+    {
+      "pose": "pose03_j5_minus8",
+      "status": "ok",
+      "joints_deg": [
+        -0.299,
+        0.198,
+        -25.927,
+        -62.998,
+        4.322,
+        9.97
+      ],
+      "marker_base_xyz": [
+        0.32867,
+        -0.16425,
+        0.53445
+      ],
+      "marker_cam_xyz": [
+        0.08726,
+        0.05224,
+        0.387
+      ],
+      "reproj_err_px": 0.166,
+      "dist_to_cam_m": 0.4001
+    },
+    {
+      "pose": "pose04_j3_plus8",
+      "status": "ok",
+      "joints_deg": [
+        -0.299,
+        0.198,
+        -17.989,
+        -62.998,
+        4.322,
+        9.97
+      ],
+      "marker_base_xyz": [
+        0.33304,
+        -0.16731,
+        0.537
+      ],
+      "marker_cam_xyz": [
+        0.16947,
+        0.00244,
+        0.36116
+      ],
+      "reproj_err_px": 0.025,
+      "dist_to_cam_m": 0.3989
+    },
+    {
+      "pose": "pose05_j3_minus6",
+      "status": "ok",
+      "joints_deg": [
+        -0.299,
+        0.198,
+        -31.869,
+        -62.998,
+        4.273,
+        9.97
+      ],
+      "marker_base_xyz": [
+        0.32694,
+        -0.16393,
+        0.53458
+      ],
+      "marker_cam_xyz": [
+        0.02802,
+        0.09327,
+        0.40067
+      ],
+      "reproj_err_px": 0.452,
+      "dist_to_cam_m": 0.4123
+    },
+    {
+      "pose": "pose06_j1_plus5",
+      "status": "ok",
+      "joints_deg": [
+        4.687,
+        0.198,
+        -31.869,
+        -62.998,
+        4.273,
+        9.97
+      ],
+      "marker_base_xyz": [
+        0.33279,
+        -0.1682,
+        0.5369
+      ],
+      "marker_cam_xyz": [
+        0.0534,
+        0.11598,
+        0.40323
+      ],
+      "reproj_err_px": 0.173,
+      "dist_to_cam_m": 0.423
+    },
+    {
+      "pose": "pose07_j1_minus5",
+      "status": "ok",
+      "joints_deg": [
+        -5.231,
+        0.198,
+        -31.869,
+        -62.998,
+        4.273,
+        9.97
+      ],
+      "marker_base_xyz": [
+        0.33123,
+        -0.1657,
+        0.53451
+      ],
+      "marker_cam_xyz": [
+        0.00372,
+        0.0729,
+        0.40699
+      ],
+      "reproj_err_px": 0.59,
+      "dist_to_cam_m": 0.4135
+    },
+    {
+      "pose": "pose08_return",
+      "status": "ok",
+      "joints_deg": [
+        -0.313,
+        0.198,
+        -25.982,
+        -69.036,
+        12.325,
+        9.97
+      ],
+      "marker_base_xyz": [
+        0.32932,
+        -0.16498,
+        0.53373
+      ],
+      "marker_cam_xyz": [
+        0.06073,
+        -0.00638,
+        0.38089
+      ],
+      "reproj_err_px": 0.085,
+      "dist_to_cam_m": 0.3858
+    }
+  ]
+}

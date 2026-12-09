@@ -1,0 +1,21 @@
+{
+  "_comment": "Camera intrinsics and marker scale used by skills_geometry. Every entry records where the number came from; nothing here is measured to a metrology standard.",
+  "marker_side_m": 0.0387,
+  "side_source": "right-arm hand-eye scale sweep (tvec_scale 0.91) cross-checked against the 61 mm marker-grid pitch vs the standard 60 mm ChArUco square; ~3-5% scale uncertainty",
+  "cameras": {
+    "0": {
+      "K": [[486.9626, 0.0, 322.41], [0.0, 486.9626, 214.1299], [0.0, 0.0, 1.0]],
+      "dist": [0.0760178, -0.1024028, 0.00012455, 0.00006546, 0.0],
+      "source": "DaBai DC1 factory values as published for the left wrist; assumed identical for the right wrist module. Right-arm hand-eye LOO (5.14 mm / 1.97 deg) is consistent with this assumption but does not prove it."
+    },
+    "2": {
+      "K": [[486.9626, 0.0, 322.41], [0.0, 486.9626, 214.1299], [0.0, 0.0, 1.0]],
+      "dist": [0.0760178, -0.1024028, 0.00012455, 0.00006546, 0.0],
+      "source": "DaBai DC1 left wrist factory intrinsics (delivery notes, 640x480)"
+    }
+  },
+  "not_calibrated": {
+    "4": "desk view (BRIO/Logitech) - no intrinsics recorded",
+    "12": "room view (D455 colour) - intrinsics exist in calibration-20261128 but are not wired here"
+  }
+}

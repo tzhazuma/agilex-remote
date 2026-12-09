@@ -1,0 +1,126 @@
+{
+  "ok": true,
+  "cam": 0,
+  "markers": 6,
+  "valid": true,
+  "marker_side_m": 0.0387,
+  "plane": {
+    "normal_cam": [
+      0.169,
+      0.4057,
+      -0.8983
+    ],
+    "centre_cam_m": [
+      0.0117,
+      0.0924,
+      0.3407
+    ],
+    "rms_mm": 0.84,
+    "tilt_deg_from_optical_axis": 26.1
+  },
+  "distance_m": {
+    "min": 0.3003,
+    "max": 0.4239,
+    "mean": 0.3609
+  },
+  "detail": [
+    {
+      "id": 7,
+      "tvec_m": [
+        0.0846,
+        0.0264,
+        0.3247
+      ],
+      "distance_m": 0.3366,
+      "normal_cam": [
+        0.1984,
+        0.4547,
+        -0.8683
+      ],
+      "reprojection_px": 0.148
+    },
+    {
+      "id": 10,
+      "tvec_m": [
+        0.0045,
+        0.0033,
+        0.3002
+      ],
+      "distance_m": 0.3003,
+      "normal_cam": [
+        0.1674,
+        0.4102,
+        -0.8965
+      ],
+      "reprojection_px": 0.27
+    },
+    {
+      "id": 11,
+      "tvec_m": [
+        0.0519,
+        0.1031,
+        0.3523
+      ],
+      "distance_m": 0.3707,
+      "normal_cam": [
+        0.1854,
+        0.4412,
+        -0.878
+      ],
+      "reprojection_px": 0.112
+    },
+    {
+      "id": 14,
+      "tvec_m": [
+        -0.0283,
+        0.0806,
+        0.3262
+      ],
+      "distance_m": 0.3372,
+      "normal_cam": [
+        0.2223,
+        0.4252,
+        -0.8774
+      ],
+      "reprojection_px": 0.398
+    },
+    {
+      "id": 15,
+      "tvec_m": [
+        0.0194,
+        0.1809,
+        0.3828
+      ],
+      "distance_m": 0.4239,
+      "normal_cam": [
+        0.1997,
+        0.4482,
+        -0.8713
+      ],
+      "reprojection_px": 0.297
+    },
+    {
+      "id": 18,
+      "tvec_m": [
+        -0.0618,
+        0.1599,
+        0.3579
+      ],
+      "distance_m": 0.3969,
+      "normal_cam": [
+        0.2154,
+        0.4231,
+        -0.8801
+      ],
+      "reprojection_px": 0.403
+    }
+  ],
+  "sources": {
+    "intrinsics": "DaBai DC1 factory values as published for the left wrist; assumed identical for the right wrist module. Right-arm hand-eye LOO (5.14 mm / 1.97 deg) is consistent with this assumption but does not prove it.",
+    "marker_side": "right-arm hand-eye scale sweep (tvec_scale 0.91) cross-checked against the 61 mm marker-grid pitch vs the standard 60 mm ChArUco square; ~3-5% scale uncertainty"
+  },
+  "caveats": [
+    "marker side is a grid-consistency estimate, ~3-5% scale uncertainty",
+    "plane RMS rises when markers are near the image border (lens model)"
+  ]
+}
