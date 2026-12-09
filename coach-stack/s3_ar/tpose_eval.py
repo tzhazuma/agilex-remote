@@ -60,6 +60,15 @@ def evaluate(kps, image_h=480, image_w=640):
     if not all((ls, rs, le, re, lw, rw)):
         out["observable"] = False
         out["hints"] = ["我只看到一部分你的手臂，请转一下身让我看全"]
+        # which joint is missing -> the coach must say it cannot judge that one
+        order = (("left_shoulder", "左肩"), ("right_shoulder", "右肩"),
+                 ("left_elbow", "左肘"), ("right_elbow", "右肘"),
+                 ("left_wrist", "左手腕"), ("right_wrist", "右手腕"))
+        first = next(((n, cn) for n, cn in order if P[n] is None), None)
+        if first:
+            out["focus_joint"] = first[0]
+            out["focus_visible"] = False
+            out["blind_joints"] = [n for n, _ in order if P[n] is None]
         return out
 
     shoulder_w = _dist(ls, rs)
@@ -100,6 +109,14 @@ def evaluate(kps, image_h=480, image_w=640):
 
     # ---- 判定 ----
     hints = []
+    # 被遮挡/出画的关节先要说明：我们判不了它
+    blind = []
+    for name, cn in (("left_shoulder", "左肩"), ("right_shoulder", "右肩"),
+                     ("left_elbow", "左肘"), ("right_elbow", "右肘")):
+        if float((kps.get(name) or {}).get("score", 0)) < 0.3:
+            blind.append((name, cn))
+    for name, cn in blind[:1]:
+        hints.insert(0, "我看不清你的%s，换个位置" % cn)
     ratio = out["residuals"]["shoulder_dy_ratio"]
     if ratio > 0.12:
         lower = "左" if ls[1] > rs[1] else "右"
@@ -115,4 +132,18 @@ def evaluate(kps, image_h=480, image_w=640):
         hints.append("两条手臂伸出的长度尽量一样")
     out["hints"] = hints
     out["ok"] = not hints
+    # which joint the coach is talking about, and can we actually see it
+    focus = None
+    if blind:
+        focus = blind[0][0]
+    for h in hints:
+        side = "left" if h.startswith("左") else ("right" if h.startswith("右") else None)
+        part = "shoulder" if "肩" in h else ("elbow" if "臂" in h else None)
+        if side and part:
+            focus = "%s_%s" % (side, part)
+            break
+    out["focus_joint"] = focus
+    out["focus_visible"] = (focus is not None
+                            and float((kps.get(focus) or {}).get("score", 0)) >= 0.3)
+    out["blind_joints"] = [n for n, _ in blind]
     return out

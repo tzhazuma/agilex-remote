@@ -1,0 +1,25 @@
+{"ts": "2026-12-10T02:24:45+0800", "ep": "ep-dryrun", "seq": 1, "kind": "ep_start", "ver": "trace/1", "stage": "find", "task": "coach_demo", "student_ref": null, "consent": true, "operator": null}
+{"ts": "2026-12-10T02:24:45+0800", "ep": "ep-dryrun", "seq": 2, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #1", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:24:45+0800", "ep": "ep-dryrun", "seq": 3, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #2", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:24:45+0800", "ep": "ep-dryrun", "seq": 4, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #3", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:24:45+0800", "ep": "ep-dryrun", "seq": 5, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #4", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:24:45+0800", "ep": "ep-dryrun", "seq": 6, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "observing", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:24:45+0800", "ep": "ep-dryrun", "seq": 7, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "observing", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:25:34+0800", "ep": "ep-dryrun", "seq": 1, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #1", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:25:34+0800", "ep": "ep-dryrun", "seq": 2, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #2", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:25:34+0800", "ep": "ep-dryrun", "seq": 3, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #3", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:25:34+0800", "ep": "ep-dryrun", "seq": 4, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #4", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:25:34+0800", "ep": "ep-dryrun", "seq": 5, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "observing", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:25:34+0800", "ep": "ep-dryrun", "seq": 6, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "observing", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:26:30+0800", "ep": "ep-dryrun", "seq": 1, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #1", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:26:30+0800", "ep": "ep-dryrun", "seq": 2, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #2", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:26:30+0800", "ep": "ep-dryrun", "seq": 3, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #3", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:26:30+0800", "ep": "ep-dryrun", "seq": 4, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #4", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:26:30+0800", "ep": "ep-dryrun", "seq": 5, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "observing", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:26:30+0800", "ep": "ep-dryrun", "seq": 6, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "observing", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:26:44+0800", "ep": "ep-dryrun", "seq": 1, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #1", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:26:44+0800", "ep": "ep-dryrun", "seq": 2, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #2", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:26:44+0800", "ep": "ep-dryrun", "seq": 3, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "hint #3", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:26:44+0800", "ep": "ep-dryrun", "seq": 4, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "active: step aside to see left_shoulder", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:26:44+0800", "ep": "ep-dryrun", "seq": 5, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "observing", "distance_m": 1.6, "azimuth_deg": 4.0}
+{"ts": "2026-12-10T02:26:44+0800", "ep": "ep-dryrun", "seq": 6, "kind": "coach_step", "ver": "trace/1", "stage": "observe", "phase": "observe", "reason": "observing", "distance_m": 1.6, "azimuth_deg": 4.0}

@@ -1,0 +1,31 @@
+【场景】学员在教室另一头慢速抬左臂；机器人从待命开始。
+  步骤0  感知：看到人 | 状态：observe | 动作：hint #1
+        机器人说：「右肩再抬高一点」
+        姿态评估：右肩再抬高一点
+  步骤1  感知：看到人 | 状态：observe | 动作：hint #2
+        姿态评估：右肩再抬高一点
+  步骤2  感知：看到人 | 状态：observe | 动作：hint #3
+        姿态评估：右肩再抬高一点；左臂要伸直；右臂要伸直
+  步骤3  感知：看到人 | 状态：observe | 动作：active: step aside to see left_shoulder
+        机器人说：「我换个位置看看」
+        姿态评估：我只看到一部分你的手臂，请转一下身让我看全
+  （学员转身，左肘被躯干遮挡）
+        机器人换观察位：原地旋转 0.30 rad/s
+  步骤4  感知：看到人 | 状态：observe | 动作：observing
+  学员问：「是抬肩还是抬胳膊？」
+        解析：intent=demo_request skill=point_at reply=「我做一个给你看，照着这个幅度来。」
+        机器人用机械臂在自身身前做了一次非接触示范
+  步骤5  感知：看到人 | 状态：observe | 动作：observing
+  （机器人重新观察并确认）
+        结论：双臂已平齐
+
+底盘/臂动作序列：
+    ('chassis', 0.0, 0.0)
+    ('chassis', 0.0, 0.0)
+    ('chassis', 0.0, 0.0)
+    ('chassis', 0.0, 0.3)
+    ('chassis', 0.0, 0.0)
+    ('chassis', 0.0, 0.0)
+
+语音输出（去重后）：右肩再抬高一点 / 我换个位置看看
+trace 事件：C:\Users\tzh03\Downloads\AgileX-实验记录\s3_ar\runs\episode_dryrun_trace.jsonl（共 25 条）

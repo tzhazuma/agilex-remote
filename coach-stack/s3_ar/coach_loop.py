@@ -107,6 +107,8 @@ class CoachLoop:
         self.last_metrics = t
         perc["tpose_ok"] = t["ok"]
         perc["tpose_hints"] = t["hints"]
+        perc["visible_joint"] = t.get("focus_joint")
+        perc["joint_visible"] = bool(t.get("focus_visible", True))
         if not t["ok"] and t["hints"]:
             perc["hint"] = t["hints"][0]
         return perc, t

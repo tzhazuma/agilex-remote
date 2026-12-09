@@ -377,6 +377,16 @@ class CommandParser:
                            say=REJECT_SAY["contact_with_human"],
                            requires_motion=True)
 
+        # 优先级 2.5：澄清型提问（“是抬肩还是抬胳膊？”）-> 机器人做示范
+        if any(w in compact for w in ("还是", "哪一个", "哪个", "示范", "演示",
+                                      "怎么做", "怎么抬", "怎么举", "用哪个")):
+            slot = {"raw": raw, "question": "clarify"}
+            return _result("demo_request", slot, 0.85, skill="point_at",
+                           args={"arm": "left", "target_body_part": "shoulder"},
+                           say="我做一个给你看，照着这个幅度来。",
+                           requires_motion=True,
+                           safety=_safety_arm("point_target"))
+
         # 优先级 3：问答。先判“为什么”，再判“做得对吗/对不对”
         if any(w in compact for w in ("为什么", "为啥", "原因", "哪里错", "怎么改")):
             return _result("ask_why", {"raw": raw, "question": "why"}, 0.85,
