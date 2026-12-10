@@ -57,6 +57,7 @@ PROMPTS = {
         " board. If not visible, use present=false and bbox=[0,0,1,1]."),
     "scene_summary": (
         "Look at this robot camera image and describe the scene in ONE short sentence "
+        "written in Simplified Chinese (简体中文), "
         "(what is in front of the robot, where the person is relative to the image "
         "centre). Do NOT use any distance units.\n"
         "Reply with ONLY a JSON object, no prose:\n"
