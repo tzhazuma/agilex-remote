@@ -126,10 +126,15 @@ class ArmGeometry:
 
     def fingertips(self, link6_T, finger_len_m):
         """Fingertip positions for batched link6 poses -> (N,3), (N,3) tool axis."""
+        # numpy>=2 在 tip = t + tool * finger_len_m 里会把 tool 的缓冲区原地复用，
+        # 返回的 tool 被乘成 0.1358（实测 60000 行，机器人上的 numpy 1.21 不会）。
+        # 所以这里显式指定 out=，不让乘法产生临时数组。
         R = link6_T[:, :3, :3]
         t = link6_T[:, :3, 3]
-        tool = np.einsum("nij,j->ni", R, np.asarray(TOOL_AXIS_LOCAL, dtype=float))
-        tip = t + tool * finger_len_m
+        tool = R @ np.asarray(TOOL_AXIS_LOCAL, dtype=float)
+        tip = np.empty_like(tool)
+        np.multiply(tool, finger_len_m, out=tip)
+        tip += t
         return tip, tool
 
     def project(self, pts_cam):
@@ -199,7 +204,7 @@ def solve_survey(arm: ArmGeometry, distance_m, azimuth_deg, cfg=None):
         camT = T6 @ blk
         camR = camT[:, :3, :3]
         camt = camT[:, :3, 3]
-        cam_z = camR[:, :, 2]
+        cam_z = np.ascontiguousarray(camR[:, :, 2])
         to = center[None, :] - camt
         d = np.linalg.norm(to, axis=1)
         dn = np.maximum(d, 1e-9)
@@ -207,7 +212,7 @@ def solve_survey(arm: ArmGeometry, distance_m, azimuth_deg, cfg=None):
         ang = np.degrees(np.arccos(cos))
         cam_up_z = -camR[:, 2, 1]
         # project the human into the camera
-        Rt = np.transpose(camR, (0, 2, 1))
+        Rt = np.ascontiguousarray(np.transpose(camR, (0, 2, 1)))
         pc = np.einsum("nij,npj->npi", Rt, P[None, :, :] - camt[:, None, :])
         uv, z, ok = arm.project(pc.reshape(-1, 3))
         uv = uv.reshape(pc.shape[0], pc.shape[1], 2)
