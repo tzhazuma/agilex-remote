@@ -56,7 +56,9 @@ SCORE_THR = 0.20
 MIN_BOX = 30
 ROI_MARGIN = 0.60            # ROI 相对上次框的外扩比例（边缘人靠它稳住）
 SECRET = None
-LAST_BOX = None              # 上次检测到的框（全图坐标），用于 ROI 复检
+LAST_BOX = None
+VOICE_STOP = threading.Event()   # KWS 求停命中后置位；streamer 会把速度压成 0
+VOICE_STOP_KW = []              # 上次检测到的框（全图坐标），用于 ROI 复检
 
 
 def post(path, body, timeout=20):
@@ -232,6 +234,39 @@ def say(text, model_dir=None):
         return {"ok": False, "error": repr(exc)}
 
 
+def guarded_cmd(cmd):
+    """KWS 求停命中时，无论主循环想发什么，都把速度压成 0。"""
+    if VOICE_STOP.is_set():
+        return 0.0, 0.0
+    return cmd["lin"], cmd["ang"]
+
+
+def start_stop_gate():
+    """启动 KWS 求停门（停 / 别动 / 等一下）。起不来就返回 None，不阻塞实验。"""
+    try:
+        if not os.environ.get("VOICE_KWS_DIR"):
+            # 默认优先用今天验收过的纯中文求停模型；旧的 kws-zh-en 只作兜底
+            for cand in ("/home/agilex/voice-models/kws-zh-stop",
+                         "/home/agilex/voice-models/kws-zh-en"):
+                if os.path.isdir(cand):
+                    os.environ["VOICE_KWS_DIR"] = cand
+                    break
+        sys.path.insert(0, os.environ.get("VOICE_PKG", "/home/agilex/voice_pkg"))
+        from voice.kws_gate import StopGate
+
+        def on_stop(kw):
+            VOICE_STOP_KW.append(kw)
+            VOICE_STOP.set()
+            print("   !! 语音求停命中: %s" % kw, flush=True)
+
+        gate = StopGate(on_stop=on_stop)
+        gate.start()
+        return gate
+    except Exception as exc:
+        print("   (KWS 求停门未启动: %r)" % (exc,))
+        return None
+
+
 def front_clear(path):
     """前进前的净空门禁：画面近处（下方 45%）若是大片均匀墙面就拒绝前进。
 
@@ -292,6 +327,8 @@ def main():
     ap.add_argument("--watch", type=float, default=0.0,
                     help="先守望这么多秒等走进画面（0=不守望）")
     ap.add_argument("--model-dir", default="/home/agilex/voice-models")
+    ap.add_argument("--no-kws-stop", action="store_true",
+                    help="不启动 KWS 求停门（默认启动；起不来只告警不阻塞）")
     args = ap.parse_args()
 
     ok, st = safety_gates()
@@ -329,6 +366,11 @@ def main():
         print("ABORT: lease:", r)
         return 1
     SECRET = r["lease"]
+    gate = None
+    if not args.no_kws_stop:
+        gate = start_stop_gate()
+        if gate:
+            print("   KWS 求停门已启动（停 / 别动 / 等一下）")
     t0 = time.time()
     stop_ev = threading.Event()
     cmd = {"lin": 0.0, "ang": 0.0}
@@ -336,7 +378,8 @@ def main():
     def streamer():
         while not stop_ev.is_set():
             try:
-                drive(cmd["lin"], cmd["ang"])
+                lin, ang = guarded_cmd(cmd)
+                drive(lin, ang)
             except Exception:
                 pass
             time.sleep(0.1)
@@ -350,6 +393,12 @@ def main():
         time.sleep(0.45)
         return person_view()
 
+    def vstop():
+        if not VOICE_STOP.is_set():
+            return False
+        print("   语音求停（%s），终止实验" % (VOICE_STOP_KW[-1] if VOICE_STOP_KW else "?"))
+        return True
+
     done = "timeout"
     try:
         # ---------- 1. SEARCH ----------
@@ -359,6 +408,8 @@ def main():
             step_dur = step_rad / args.ang
             half = max(1, args.search_steps // 2)
             for i in range(args.search_steps):
+                if vstop():
+                    return 0
                 sign = 1.0 if i < half else -1.0
                 view = turn(sign * args.ang, step_dur)
                 print("   扫描 %d (累计 %+.0f°): %s" % (
@@ -377,6 +428,8 @@ def main():
         sign = None
         lost_rounds = 0
         for _ in range(20):
+            if vstop():
+                return 0
             if time.time() - t0 > args.max_s:
                 break
             view = person_view()
@@ -432,6 +485,8 @@ def main():
             done = "already at suitable distance"
         while steps < args.max_approach and done == "timeout" \
                 and time.time() - t0 < args.max_s:
+            if vstop():
+                return 0
             view = person_view()
             if view is None:
                 print("   逼近中丢人，停止")
@@ -488,6 +543,8 @@ def main():
             steps += 1
             post("/api/lease/heartbeat", {})
 
+        if vstop():
+            return 0
         # ---------- 4. SPEAK ----------
         cmd["lin"] = 0.0
         cmd["ang"] = 0.0
@@ -498,6 +555,11 @@ def main():
                   % (final["cx"], final["h"], final.get("h_kp"),
                      final.get("quality", 0)))
         print("   播报: %s" % args.speak)
+        if gate:
+            try:
+                gate.mute_kws(3.0)
+            except Exception:
+                pass
         res = say(args.speak, model_dir=args.model_dir)
         print("   TTS:", json.dumps(res, ensure_ascii=False)[:240])
     finally:
@@ -510,6 +572,11 @@ def main():
                 pass
             time.sleep(0.1)
         stop_ev.set()
+        if gate:
+            try:
+                gate.close()
+            except Exception:
+                pass
         try:
             post("/api/lease/release", {})
         except Exception:
