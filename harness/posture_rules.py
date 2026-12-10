@@ -37,7 +37,11 @@ METRIC_DOC = {
     "head_forward_offset": "头前引量（头相对肩线的前伸）",
     "knee_flexion_2d_deg": "膝关节 2D 夹角（屈膝深度代理）",
     "stance_width_px": "双足间距",
+    "arm_elevation_vs_shoulder_deg": "手臂相对肩线的抬起角（T 字型平举判定）",
 }
+
+# T 字型平举容差：工程初值，未在真人数据上标定
+TPOSE_TOLERANCE_DEG = {"mild": 10.0, "severe": 20.0}
 
 
 def _pt(kps, name):
@@ -272,6 +276,68 @@ def evaluate(keypoints, min_score=0.25, roll_deg=0.0):
                                  "caveat": "2D angle, distorted by view; usable as a relative "
                                            "signal between frames of the same view"}))
 
+    # --- T 字型平举：手臂相对肩线的抬起角 ---------------------------------
+    # 基准取肩线而不是图像水平，所以对相机滚转不敏感；「向上」用躯干方向
+    # （髋中点 -> 肩中点，髋缺失时退回鼻尖）判定，避免左右手符号不一致。
+    # 它仍是绝对角：人侧对相机时手臂会被透视压缩，因此标成 view_dependent。
+    tpose_elev = {}
+    if sh:
+        up = None
+        if hp:
+            sm = _mid(sh[L + "shoulder"], sh[R + "shoulder"])
+            hm = _mid(hp[L + "hip"], hp[R + "hip"])
+            up = (sm[0] - hm[0], sm[1] - hm[1])
+        else:
+            nose = _pt(kps, "nose")
+            if nose:
+                sm = _mid(sh[L + "shoulder"], sh[R + "shoulder"])
+                up = (nose[0] - sm[0], nose[1] - sm[1])
+        if up is None or math.hypot(*up) < 1e-6:
+            notes.append("arm_elevation_vs_shoulder_deg: no torso direction "
+                         "(hips and nose both missing)")
+        else:
+            for side, tag, other in ((L, "left", R), (R, "right", L)):
+                got, missing = _have(kps, [side + "shoulder", side + "wrist"])
+                if got is None:
+                    notes.append("arm_elevation_vs_shoulder_deg(%s): missing %s"
+                                 % (tag, ",".join(missing)))
+                    continue
+                # sh 里两个肩都在；got 只含本侧肩和腕
+                out_vec = (sh[side + "shoulder"][0] - sh[other + "shoulder"][0],
+                           sh[side + "shoulder"][1] - sh[other + "shoulder"][1])
+                arm_vec = (got[side + "wrist"][0] - sh[side + "shoulder"][0],
+                           got[side + "wrist"][1] - sh[side + "shoulder"][1])
+                na, nb = math.hypot(*out_vec), math.hypot(*arm_vec)
+                if na < 1e-6 or nb < 1e-6:
+                    continue
+                cross = out_vec[0] * arm_vec[1] - out_vec[1] * arm_vec[0]
+                dot = out_vec[0] * arm_vec[0] + out_vec[1] * arm_vec[1]
+                ang = abs(math.degrees(math.atan2(cross, dot)))
+                above = (arm_vec[0] * up[0] + arm_vec[1] * up[1]) > 0
+                elev = ang if above else -ang
+                tpose_elev[tag] = elev
+                # 腕点落在身体内侧（手在胸前/桌面上）时，角度会超过 90 度，
+                # 这时它不是「抬起角」而是「越过中线」，必须标出来而不是当成仰角读。
+                crosses_body = dot < 0
+                metrics.append(_metric(
+                    "arm_elevation_vs_shoulder_deg", abs(elev), "deg",
+                    dict(TPOSE_TOLERANCE_DEG),
+                    lambda v, t: ("severe" if v >= t["severe"]
+                                  else ("mild" if v >= t["mild"] else "ok")),
+                    True,
+                    [side + "shoulder", side + "wrist", other + "shoulder"],
+                    "engineering initial value, NOT calibrated on our data",
+                    {"side": tag,
+                     "signed_elevation_deg": round(elev, 2),
+                     "arm_crosses_body": bool(crosses_body),
+                     "direction": ("above_shoulder_line" if elev > 0
+                                   else "below_shoulder_line"),
+                     "caveat": "roll-invariant (the shoulder line is the reference) but "
+                               "view dependent: a person turned sideways foreshortens "
+                               "the arm; elbow bend is not checked"}))
+    else:
+        notes.append("arm_elevation_vs_shoulder_deg: shoulders missing")
+
     flagged = [m for m in metrics if m["flagged"]]
     actionable = [m for m in flagged if not m["view_dependent"]]
     summary = {
@@ -281,6 +347,15 @@ def evaluate(keypoints, min_score=0.25, roll_deg=0.0):
         "actionable_metrics": [m["metric"] for m in actionable],
         "view_dependent_flagged": [m["metric"] for m in flagged if m["view_dependent"]],
     }
+    if len(tpose_elev) == 2:
+        summary["tpose"] = {
+            "left_deg": round(tpose_elev["left"], 2),
+            "right_deg": round(tpose_elev["right"], 2),
+            "level": bool(abs(tpose_elev["left"]) <= TPOSE_TOLERANCE_DEG["mild"]
+                          and abs(tpose_elev["right"]) <= TPOSE_TOLERANCE_DEG["mild"]),
+            "tolerance_deg": TPOSE_TOLERANCE_DEG["mild"],
+            "caveat": "indicative only: view dependent, thresholds not calibrated",
+        }
     return {
         "ok": True,
         "image_roll_deg": round(float(roll_deg), 2),

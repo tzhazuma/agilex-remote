@@ -434,6 +434,12 @@ def skill_shadow_plan(out_dir, args, planned_end=None):
 POSE_RUNTIME = os.environ.get("POSE_RUNTIME", "/home/agilex/tpose_assist/pose_runtime")
 
 
+# 与 s3_ar/tpose_walkup.py 保持一致；pose_infer 的默认值（0.30 / 64）更严，
+# 实测会漏掉远处坐姿的人（框宽 < 64 px），两个入口必须看到同一批候选。
+POSE_SCORE_THR = 0.20
+POSE_MIN_BOX = 30
+
+
 def _pose_backend(image_path):
     """Run the 2D pose backend on one image; returns its JSON or an error."""
     import subprocess
@@ -442,7 +448,10 @@ def _pose_backend(image_path):
     if not (os.path.exists(py) and os.path.exists(script)):
         return None, ("pose runtime not installed at %s" % POSE_RUNTIME)
     try:
-        p = subprocess.run([py, script, image_path], capture_output=True, timeout=120)
+        p = subprocess.run([py, script, image_path,
+                            "--score-thr", str(POSE_SCORE_THR),
+                            "--min-box", str(POSE_MIN_BOX)],
+                           capture_output=True, timeout=120)
     except Exception as exc:
         return None, "pose backend failed: %r" % (exc,)
     if p.returncode != 0:
