@@ -21,6 +21,15 @@ import time
 from . import config
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[，。！？、；,.!?;：:])")
+_LATIN = re.compile(r"[A-Za-z]")
+
+_MELO_KEYS = ("tts_melo_model", "tts_melo_lexicon", "tts_melo_tokens")
+_ZH_KEYS = ("tts_zh_acoustic", "tts_zh_vocoder", "tts_zh_lexicon", "tts_zh_tokens")
+
+
+def _melo_available(paths):
+    """双语模型是否可用（文件齐备）；不可用时一律退回中文模型。"""
+    return not config.missing_files(paths, _MELO_KEYS)
 
 
 class TriggerWordError(ValueError):
@@ -83,7 +92,11 @@ class Speaker:
         self.on_phrase_start = on_phrase_start
 
         self._tts = None
+        self._engine = None
+        self._gain = 1.0       # "zh" / "melo"
+        self._engines = {}        # 每种引擎只建一次（split 模式会同时用到两种）
         self._out = None
+        self._out_sr = None
         self._np = None
         self._sr = None
         self._q = queue.Queue()
@@ -95,32 +108,82 @@ class Speaker:
         self.last_phrase = None
 
     # ------------------------------------------------------------ 初始化
-    def _build_tts(self):
-        missing = config.missing_files(self.paths, (
-            "tts_acoustic", "tts_vocoder", "tts_lexicon", "tts_tokens"))
-        if missing:
-            raise FileNotFoundError(
-                "缺少 TTS 模型文件：%s（检查 VOICE_MODEL_DIR/ model_dir 是否指向 "
-                "%s）" % ("，".join(missing), self.cfg.model_dir))
+    def _build_engine(self, kind):
+        """按引擎类型建 sherpa-onnx OfflineTts；melo=VITS 双语，zh=Matcha 中文。"""
         import sherpa_onnx
 
-        model_cfg = sherpa_onnx.OfflineTtsModelConfig(
-            matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(
-                acoustic_model=self.paths["tts_acoustic"],
-                vocoder=self.paths["tts_vocoder"],
-                lexicon=self.paths["tts_lexicon"],
-                tokens=self.paths["tts_tokens"],
-            ),
-            num_threads=2,
-            provider="cpu",
-        )
+        if kind == "melo":
+            missing = config.missing_files(self.paths, _MELO_KEYS)
+            if missing:
+                raise FileNotFoundError(
+                    "缺少双语 TTS 模型文件：%s（检查 VOICE_MODEL_DIR/ model_dir 是否指向 "
+                    "%s）" % ("，".join(missing), self.cfg.model_dir))
+            model_cfg = sherpa_onnx.OfflineTtsModelConfig(
+                vits=sherpa_onnx.OfflineTtsVitsModelConfig(
+                    model=self.paths["tts_melo_model"],
+                    lexicon=self.paths["tts_melo_lexicon"],
+                    tokens=self.paths["tts_melo_tokens"],
+                ),
+                num_threads=2,
+                provider="cpu",
+            )
+        else:
+            missing = config.missing_files(self.paths, _ZH_KEYS)
+            if missing:
+                raise FileNotFoundError(
+                    "缺少 TTS 模型文件：%s（检查 VOICE_MODEL_DIR/ model_dir 是否指向 "
+                    "%s）" % ("，".join(missing), self.cfg.model_dir))
+            model_cfg = sherpa_onnx.OfflineTtsModelConfig(
+                matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(
+                    acoustic_model=self.paths["tts_zh_acoustic"],
+                    vocoder=self.paths["tts_zh_vocoder"],
+                    lexicon=self.paths["tts_zh_lexicon"],
+                    tokens=self.paths["tts_zh_tokens"],
+                ),
+                num_threads=2,
+                provider="cpu",
+            )
+
         tts_cfg = sherpa_onnx.OfflineTtsConfig(
             model=model_cfg,
             rule_fsts="",          # 需要念数字时填 phone.fst,date.fst,number.fst
             max_num_sentences=1,   # 关键：一句一块，才能尽早出首帧
         )
-        self._tts = sherpa_onnx.OfflineTts(tts_cfg)
-        self._sr = self._tts.sample_rate
+        return sherpa_onnx.OfflineTts(tts_cfg)
+
+    def _engine_for(self, phrase):
+        """按文本选择引擎：双语模型优先；缺失或含英文时按配置回退中文。"""
+        want = str(getattr(self.cfg, "tts_variant", "auto"))
+        if want == "zh":
+            kind = "zh"
+        elif want == "melo":
+            kind = "melo"
+        elif want == "split" and not _LATIN.search(phrase):
+            kind = "zh"
+        else:                      # auto / split(含拉丁字母)
+            kind = "melo" if _melo_available(self.paths) else "zh"
+        if kind == "melo" and not _melo_available(self.paths):
+            kind = "zh"            # 模型没拷全：静默退回中文，不让链路挂掉
+
+        tts = self._engines.get(kind)
+        if tts is None:
+            try:
+                tts = self._build_engine(kind)
+            except Exception:
+                if kind != "melo":
+                    raise
+                tts = self._build_engine("zh")   # 双语模型加载失败 -> 中文模型
+                kind = "zh"
+            self._engines[kind] = tts
+        self._gain = float(getattr(self.cfg, "tts_gain_melo" if kind == "melo"
+                                   else "tts_gain_zh", 1.0))
+        return kind, tts
+
+    def _build_tts(self):
+        """兼容旧调用：按配置预建一个引擎。"""
+        kind, tts = self._engine_for("")
+        self._engine, self._tts, self._sr = kind, tts, tts.sample_rate
+        return tts
 
     def _play_cb(self, outdata, frames, t, status):
         buf = outdata[:, 0]
@@ -141,17 +204,25 @@ class Speaker:
                 n += k
 
     def _ensure_output(self):
-        if self._out is not None:
+        """按当前模型采样率开输出流；两种模型采样率不同时自动重建。"""
+        if self._out is not None and self._out_sr == self._sr:
             return
         import numpy as np
         import sounddevice as sd
 
         self._np = np
+        if self._out is not None:      # split 模式：中文 22.05k / 双语 44.1k 切换
+            try:
+                self._out.stop()
+                self._out.close()
+            finally:
+                self._out = None
         self._out = sd.OutputStream(samplerate=self._sr, channels=1,
                                     dtype="float32",
                                     blocksize=self.cfg.output_blocksize,
                                     callback=self._play_cb)
         self._out.start()
+        self._out_sr = self._sr
 
     # ------------------------------------------------------------ 播放控制
     @property
@@ -174,7 +245,10 @@ class Speaker:
         """sherpa-onnx 生成回调：返回 0 表示停止生成（官方约定）。"""
         if self._stop.is_set():
             return 0
-        self._q.put(self._np.asarray(samples, dtype=self._np.float32))
+        a = self._np.asarray(samples, dtype=self._np.float32)
+        if self._gain != 1.0:                 # 双语模型电平偏低，按引擎补增益
+            a = self._np.clip(a * self._gain, -1.0, 1.0)
+        self._q.put(a)
         return 1
 
     def _generate(self, phrase):
@@ -208,8 +282,8 @@ class Speaker:
                     "phrases": [], "truncated": False, "played_ms": 0.0}
 
         try:
-            if self._tts is None:
-                self._build_tts()
+            kind, tts = self._engine_for(phrases[0])
+            self._engine, self._tts, self._sr = kind, tts, tts.sample_rate
             self._ensure_output()
         except Exception as exc:  # 模型/设备问题原样报给调用方
             return {"ok": False, "error": "init_failed", "detail": str(exc),
@@ -230,6 +304,15 @@ class Speaker:
                 if interruptible is False:
                     # 不可中断播报也照样禁词（R10 不因模式豁免）
                     assert_no_trigger(phrase, self.cfg.forbidden_words)
+                kind, tts = self._engine_for(phrase)
+                if kind != self._engine:
+                    # 换模型前先把上一句的尾巴播完，避免切换采样率截断
+                    while (not self._stop.is_set()
+                           and self._has_pending_audio()):
+                        time.sleep(0.005)
+                    self._engine, self._tts = kind, tts
+                    self._sr = tts.sample_rate
+                    self._ensure_output()
                 self._generate(phrase)
             # 生成通常快于实时：等播放队列排空，才能如实报告 truncated/played_ms
             while not self._stop.is_set() and self._has_pending_audio():

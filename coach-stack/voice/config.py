@@ -49,6 +49,16 @@ STOP_LATENCY_BUDGET_MS = 300
 OUTPUT_BLOCKSIZE = 512
 INPUT_BLOCKSIZE = 512
 
+# --- TTS 模型选择（中文 / 中英双语）----------------------------------------
+# auto: 有双语模型就用双语，否则退回中文；melo: 强制双语；zh: 强制中文；
+# split: 纯中文句子用中文模型，含拉丁字母的句子用双语模型。
+TTS_VARIANT = os.environ.get("VOICE_TTS_VARIANT", "auto")
+TTS_DIR_ZH = "tts-zh"
+TTS_DIR_MELO = "tts-melo-zh_en"
+# 两个模型的输出电平差很多（实测峰值：中文 0.43，MeloTTS 0.18），按引擎补增益
+TTS_GAIN_ZH = float(os.environ.get("VOICE_TTS_GAIN_ZH", "1.0"))
+TTS_GAIN_MELO = float(os.environ.get("VOICE_TTS_GAIN_MELO", "3.0"))
+
 ADDRESS_WORDS = ("机器人", "教练")
 BACKCHANNEL_WORDS = frozenset((
     "嗯", "嗯嗯", "对", "对对", "好", "好的", "好嘞", "行", "行的",
@@ -75,8 +85,9 @@ def model_paths(model_dir=None):
     """返回 ASR/TTS/KWS 三个模型目录及其文件路径（不检查目录是否存在）。"""
     root = resolve_model_dir(model_dir)
     asr_dir = os.path.join(root, "asr-zh")
-    tts_dir = os.path.join(root, "tts-zh")
-    kws_dir = os.path.join(root, "kws-zh-en")
+    tts_dir = os.path.join(root, TTS_DIR_ZH)
+    tts_melo_dir = os.path.join(root, TTS_DIR_MELO)
+    kws_dir = os.environ.get("VOICE_KWS_DIR") or os.path.join(root, "kws-zh-en")
 
     return {
         "root": root,
@@ -86,11 +97,23 @@ def model_paths(model_dir=None):
         "asr_decoder": _first(asr_dir, ("decoder.onnx", "decoder.int8.onnx")),
         "asr_joiner": _first(asr_dir, ("joiner.int8.onnx", "joiner.onnx")),
         "tts_dir": tts_dir,
-        "tts_acoustic": _first(tts_dir, ("model.onnx", "acoustic_model.onnx")),
+        "tts_acoustic": _first(tts_dir, ("model.onnx", "model-steps-3.onnx",
+                                         "acoustic_model.onnx")),
         "tts_vocoder": _first(tts_dir, ("vocos-22khz-univ.onnx",
                                         "vocoder.onnx")),
         "tts_lexicon": _first(tts_dir, ("lexicon.txt",)),
         "tts_tokens": _first(tts_dir, ("tokens.txt",)),
+        "tts_zh_dir": tts_dir,
+        "tts_zh_acoustic": _first(tts_dir, ("model.onnx", "model-steps-3.onnx",
+                                            "acoustic_model.onnx")),
+        "tts_zh_vocoder": _first(tts_dir, ("vocos-22khz-univ.onnx",
+                                           "vocoder.onnx")),
+        "tts_zh_lexicon": _first(tts_dir, ("lexicon.txt",)),
+        "tts_zh_tokens": _first(tts_dir, ("tokens.txt",)),
+        "tts_melo_dir": tts_melo_dir,
+        "tts_melo_model": _first(tts_melo_dir, ("model.onnx",)),
+        "tts_melo_lexicon": _first(tts_melo_dir, ("lexicon.txt",)),
+        "tts_melo_tokens": _first(tts_melo_dir, ("tokens.txt",)),
         "kws_dir": kws_dir,
         "kws_tokens": _first(kws_dir, ("tokens.txt",)),
         "kws_encoder": _first(kws_dir, (
@@ -131,6 +154,9 @@ class VoiceConfig:
         self.max_chars_per_sentence = MAX_CHARS_PER_SENTENCE
         self.max_sentences_per_hint = MAX_SENTENCES_PER_HINT
         self.announce_prefix = ANNOUNCE_PREFIX
+        self.tts_variant = TTS_VARIANT
+        self.tts_gain_zh = TTS_GAIN_ZH
+        self.tts_gain_melo = TTS_GAIN_MELO
         self.forbidden_words = FORBIDDEN_WORDS
         self.stop_words = STOP_WORDS
         self.address_words = ADDRESS_WORDS
