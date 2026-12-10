@@ -1,0 +1,81 @@
+{
+ "source_capture": "/tmp/board_caps9/cap_15",
+ "board": {
+  "name": "replacement",
+  "squares": [
+   7,
+   7
+  ],
+  "dictionary": "DICT_4X4_50",
+  "square_mm": 38.7,
+  "marker_mm": 22.3
+ },
+ "views": {
+  "left_wrist": {
+   "board_to_color_camera": {
+    "rotation_matrix": [
+     [
+      0.023573402069261763,
+      -0.4926107771756138,
+      0.8699304092427846
+     ],
+     [
+      -0.05829386186874902,
+      0.8680143278306672,
+      0.493105417075398
+     ],
+     [
+      -0.9980211021733498,
+      -0.06233577537107257,
+      -0.008254133847900025
+     ]
+    ],
+    "translation_m": [
+     0.1240519157133914,
+     -0.3154178608392225,
+     0.5221832757951419
+    ]
+   }
+  },
+  "right_observer": {
+   "board_to_color_camera": {
+    "rotation_matrix": [
+     [
+      0.2611696324313786,
+      -0.9170167227949017,
+      0.3014477619922851
+     ],
+     [
+      0.007565100048137041,
+      0.3142211652398096,
+      0.9493196661697251
+     ],
+     [
+      -0.9652632761878599,
+      -0.24565298579466732,
+      0.08900234948159874
+     ]
+    ],
+    "translation_m": [
+     0.21635830973120904,
+     -0.1525755981203116,
+     0.5238754628517537
+    ]
+   }
+  }
+ },
+ "length_unit": "m",
+ "manifest_sha256": "e05d9c428a5cb881eac635f4a9567736cb4c0139eb1c03c6cc15f0edd6918e56",
+ "source_image_sha256": {
+  "left_wrist": "3867feb6fd2fff88048c64e25e3770d564189533fcca2e023d36231b8c14f26d",
+  "right_observer": "856791b09fa0745058beb04699e4aba97f341210915b07f98548f3739b9c3ad9"
+ },
+ "exposure_synchronization_verified": false,
+ "independent_extrinsic_validation_passed": false,
+ "robot_control_approved": true,
+ "motor_commands_sent": 6,
+ "assumptions": [
+  "board is static during the capture",
+  "arm stationary inside the feedback window"
+ ]
+}

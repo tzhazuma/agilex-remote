@@ -1,0 +1,129 @@
+{
+  "captures": [
+    "/tmp/board_caps7/cap_00",
+    "/tmp/board_caps7/cap_01",
+    "/tmp/board_caps7/cap_02",
+    "/tmp/board_caps7/cap_03",
+    "/tmp/board_caps7/cap_04",
+    "/tmp/board_caps7/cap_05",
+    "/tmp/board_caps7/cap_06",
+    "/tmp/board_caps7/cap_07",
+    "/tmp/board_caps7/cap_08",
+    "/tmp/board_caps7/cap_09",
+    "/tmp/board_caps7/cap_10",
+    "/tmp/board_caps7/cap_11"
+  ],
+  "image_sha256": [
+    "fa3eb9d031989ec284fef4963d4ac891179990a4596283cc5af956819bb89680",
+    "8dcf76279de3f07ff114dde33e9b85f01e431e6b6922fa7f6dff367db9f55805",
+    "31f40533d7742ed23939016b82317c6f831c74a6bacff70db3cec3bea6afaa74",
+    "01516aa53019c3d9f8372e004995e9e77b3f402a0cac9ec492bd05ad2c3c727b",
+    "d81049abae2a18802492298d149b9c17d18fe91fdc03828d535eec95ac406f7a",
+    "4bb086e1cd5603ab088f657e81ab363b60503a404d787837c34a95cbee123d56",
+    "5d9fecdbb427af975df58fc97b7195cfb81419792fa6d052fae2cf4283e33fb4",
+    "4df8a2c6c29d6f58f714c56c84491fb9309eeb8a5532b6248a65db180591b5e3",
+    "ddfaa13074f65285b72e805c9b2189eeeadc1b8bacd8cce8a2168c17d964ddb2",
+    "33facf81a175a6283beaec75ed50d42ca6d974f0d6c55fa9e84ad92b5ccf4f10",
+    "49455b13bcb74ad4d030c7779e72c637abaa36df56e274a305eba81438d4158e",
+    "084d605f30ee6f7f1a43ea0cd80fe71d5b114300a6f2011be27b920a07446068"
+  ],
+  "saved_image_manifest_metric_binding_verified": true,
+  "stationarity_scope": "Before/after feedback windows only; no verified exposure synchronization",
+  "camera_to_link": [
+    [
+      -0.19814915295574392,
+      -0.934885219141004,
+      0.29449370149443166,
+      -0.5935641213545964
+    ],
+    [
+      0.5357353727470044,
+      0.14830214447290832,
+      0.8312605393828039,
+      -0.4151893798900602
+    ],
+    [
+      -0.8208072389869299,
+      0.3224842647037539,
+      0.47146513704121645,
+      -0.9415226048925818
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "board_center_fit_rmse_mm": 59.990358515809746,
+  "leave_one_out": [
+    {
+      "held_out": 0,
+      "center_error_mm": 65.49828470357274
+    },
+    {
+      "held_out": 1,
+      "center_error_mm": 129.03582127379306
+    },
+    {
+      "held_out": 2,
+      "center_error_mm": 70.39125220934643
+    },
+    {
+      "held_out": 3,
+      "center_error_mm": 42.81605841627376
+    },
+    {
+      "held_out": 4,
+      "center_error_mm": 105.1584412395626
+    },
+    {
+      "held_out": 5,
+      "center_error_mm": 59.08858108595803
+    },
+    {
+      "held_out": 6,
+      "center_error_mm": 186.16652443408208
+    },
+    {
+      "held_out": 7,
+      "center_error_mm": 42.05582343482305
+    },
+    {
+      "held_out": 8,
+      "center_error_mm": 90.95282989062513
+    },
+    {
+      "held_out": 9,
+      "center_error_mm": 167.13421183126945
+    },
+    {
+      "held_out": 10,
+      "center_error_mm": 247.7803504464944
+    },
+    {
+      "held_out": 11,
+      "center_error_mm": 82.81495953785928
+    }
+  ],
+  "relative_rotation_singular_values_rad": [
+    0.46076344259921564,
+    0.2995158882013693,
+    0.04142251425168894
+  ],
+  "observer_center_span_mm": [
+    0.36835740711058107,
+    1.0056159140783838,
+    0.4243312864604665
+  ],
+  "observer_joint_span_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "independent_physical_accuracy_verified": false,
+  "robot_control_approved": false
+}

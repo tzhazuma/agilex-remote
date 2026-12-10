@@ -1,0 +1,136 @@
+{
+ "views": [
+  {
+   "role": "left_wrist",
+   "serial": "CC1V56100JZ",
+   "video_index": 2,
+   "image": "left_wrist.jpg",
+   "sha256": "ede46f8040aaca100182c29009d41e8995de1c2243b48c970d3d4a804c5419e5",
+   "arm_feedback_before": {
+    "channel": "can_left",
+    "samples": 2,
+    "first_q_deg": [
+     -18.259,
+     6.596,
+     -0.259,
+     -73.925,
+     -12.657,
+     14.388
+    ],
+    "last_q_deg": [
+     -18.259,
+     6.596,
+     -0.259,
+     -73.925,
+     -12.657,
+     14.388
+    ],
+    "range_deg": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "motor_commands_sent": 0
+   },
+   "arm_feedback_after": {
+    "channel": "can_left",
+    "samples": 2,
+    "first_q_deg": [
+     -18.259,
+     6.596,
+     -0.259,
+     -73.925,
+     -12.657,
+     14.388
+    ],
+    "last_q_deg": [
+     -18.259,
+     6.596,
+     -0.259,
+     -73.925,
+     -12.657,
+     14.388
+    ],
+    "range_deg": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "motor_commands_sent": 0
+   }
+  },
+  {
+   "role": "right_observer",
+   "serial": "CC1V56100DR",
+   "video_index": 0,
+   "image": "right_observer.jpg",
+   "sha256": "2278a1eb9ef9e5507b32100a79a8992b89a3848234c5649221ba507d14e76f27",
+   "arm_feedback_before": {
+    "channel": "can_right",
+    "samples": 2,
+    "first_q_deg": [
+     34.986,
+     6.527,
+     -0.141,
+     -70.001,
+     12.314,
+     14.392
+    ],
+    "last_q_deg": [
+     34.986,
+     6.527,
+     -0.141,
+     -70.001,
+     12.314,
+     14.392
+    ],
+    "range_deg": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "motor_commands_sent": 0
+   },
+   "arm_feedback_after": {
+    "channel": "can_right",
+    "samples": 2,
+    "first_q_deg": [
+     34.986,
+     6.527,
+     -0.141,
+     -70.001,
+     12.314,
+     14.392
+    ],
+    "last_q_deg": [
+     34.986,
+     6.527,
+     -0.141,
+     -70.001,
+     12.314,
+     14.392
+    ],
+    "range_deg": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "motor_commands_sent": 0
+   }
+  }
+ ],
+ "captured_at": "2026-12-10T13:32:08+0800",
+ "stationary_checked": true
+}
