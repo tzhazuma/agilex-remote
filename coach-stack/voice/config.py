@@ -154,7 +154,7 @@ class VoiceConfig:
         self.max_chars_per_sentence = MAX_CHARS_PER_SENTENCE
         self.max_sentences_per_hint = MAX_SENTENCES_PER_HINT
         self.announce_prefix = ANNOUNCE_PREFIX
-        self.tts_variant = TTS_VARIANT
+        self.tts_variant = os.environ.get("VOICE_TTS_VARIANT", TTS_VARIANT)
         self.tts_gain_zh = TTS_GAIN_ZH
         self.tts_gain_melo = TTS_GAIN_MELO
         self.forbidden_words = FORBIDDEN_WORDS
