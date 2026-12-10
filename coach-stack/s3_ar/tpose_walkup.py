@@ -419,6 +419,12 @@ def main():
         dist = None
         h_prev = (view.get("h_kp") or view["h"]) if view else None
         steps = 0
+        back_steps = 0
+        if view is not None:
+            b = (view["cx"] - CX) / CX
+            if abs(b) >= args.center_tol:
+                print("   注意：人仍偏在画面 %.0f%% 处（bearing %+.2f），未完全对中"
+                      % (100 * b, b))
         # 人已经够大（画面占比够高）时不再往前开：避免撞到人，直接到位播报。
         if view is not None and view["h"] >= args.close_box_px:
             print("   人像已占画面 %.0f%%（>= %d px），判定距离合适，不再前进"
@@ -445,6 +451,24 @@ def main():
                 print("   到位: %.2f m <= 目标 %.2f m" % (dist, args.target_m))
                 done = "approached"
                 break
+            if dist is not None and dist < args.min_m and back_steps < 2:
+                # 太近了：后退一点，退到目标距离带里
+                back_steps += 1
+                print("   估计 %.2f m < 最近距离 %.2f m：后退 0.15 m"
+                      % (dist, args.min_m))
+                cmd["lin"] = -args.lin
+                time.sleep(0.15 / args.lin)
+                cmd["lin"] = 0.0
+                time.sleep(0.9)
+                v2 = person_view()
+                if v2 is None:
+                    done = "person lost while backing off"
+                    break
+                h_prev = v2.get("h_kp") or v2["h"]
+                dist = None
+                steps += 1
+                post("/api/lease/heartbeat", {})
+                continue
             if view["h"] > 0.62 * FRAME_H:
                 print("   人像占画面 %.0f%%，判定过近，停止"
                       % (100 * view["h"] / FRAME_H))
