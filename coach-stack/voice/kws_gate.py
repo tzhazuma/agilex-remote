@@ -71,6 +71,7 @@ class StopGate(threading.Thread):
         self._closed = threading.Event()
         self.hits = 0
         self.echo_dropped = 0
+        self.filtered = 0
 
     # ------------------------------------------------------------ 回声/命中
     def mute_kws(self, seconds=None):
@@ -80,6 +81,11 @@ class StopGate(threading.Thread):
     def _handle(self, kw, ts=None):
         """处理一次 KWS 结果；返回是否真正上报（回声窗内丢弃）。"""
         if not kw:
+            return False
+        phrases = getattr(self.cfg, "kws_phrases", None)
+        if phrases and kw not in phrases:
+            # 模型可能命中非求停词（例如模型自带的人名关键词），只放行白名单
+            self.filtered += 1
             return False
         ts = self._clock() if ts is None else ts
         if not self.echo.allow(ts):
@@ -130,7 +136,13 @@ class StopGate(threading.Thread):
             result = self._kws.get_result(stream)
             if result and result.strip():
                 hit = result
-                self._kws.reset(stream)
+                # sherpa-onnx 2.x 的 KeywordSpotter 用 reset_stream()，旧版是 reset()
+                reset = (getattr(self._kws, "reset_stream", None)
+                         or getattr(self._kws, "reset", None))
+                if reset is not None:
+                    reset(stream)
+                else:
+                    self._stream = self._kws.create_stream()
                 if self._handle(result, ts):
                     break
         return hit

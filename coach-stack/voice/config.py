@@ -123,6 +123,7 @@ class VoiceConfig:
         self.endpoint_min_utterance = ENDPOINT_MIN_UTTERANCE
         self.kws_threshold = KWS_THRESHOLD
         self.kws_score = KWS_SCORE
+        self.kws_phrases = KWS_PHRASES
         self.min_gap_between_hints = MIN_GAP_BETWEEN_HINTS
         self.stop_latency_budget_ms = STOP_LATENCY_BUDGET_MS
         self.echo_guard_ms = ECHO_GUARD_MS

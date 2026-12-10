@@ -286,6 +286,48 @@ class TestEchoGuard(unittest.TestCase):
         gate = StopGate(lambda kw: None, clock=FakeClock(0.0))
         self.assertFalse(gate._handle("", ts=1.0))
 
+    def test_stop_gate_filters_keywords_outside_whitelist(self):
+        """模型命中非求停词（如自带的名关键词）时必须被白名单挡掉。"""
+        gate = StopGate(lambda kw: None, clock=FakeClock(0.0),
+                        cfg=config.VoiceConfig(kws_phrases=("停",)))
+        self.assertFalse(gate._handle("周望军", ts=1.0))
+        self.assertEqual(gate.filtered, 1)
+        self.assertEqual(gate.hits, 0)
+        self.assertTrue(gate._handle("停", ts=1.0))
+        self.assertEqual(gate.hits, 1)
+
+    def test_stop_gate_survives_missing_reset_api(self):
+        """sherpa-onnx 2.x 只有 reset_stream()，旧代码调 reset() 会 AttributeError。"""
+        class FakeStream:
+            def __init__(self):
+                self.chunks = []
+
+            def accept_waveform(self, sr, samples):
+                self.chunks.append((sr, len(samples)))
+
+        class FakeKws:
+            def __init__(self):
+                self.resets = []
+
+            def reset_stream(self, stream):
+                self.resets.append(stream)
+
+            def is_ready(self, stream):
+                return False
+
+            def decode_stream(self, stream):
+                pass
+
+            def get_result(self, stream):
+                return ""
+
+        gate = StopGate(lambda kw: None, clock=FakeClock(0.0))
+        fake = FakeKws()
+        gate._kws = fake
+        gate._stream = FakeStream()
+        gate._accept([0.0] * 160)          # 不应抛异常
+        self.assertEqual(len(fake.resets), 0)
+
 
 class FakeSpeaker:
     def __init__(self):
