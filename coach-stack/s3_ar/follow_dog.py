@@ -214,7 +214,10 @@ def main():
                      "None" if dist is None else "%.2f" % dist,
                      "None" if az is None else "%+.1f" % az,
                      lin, ang, action.get("reason")))
-            client.drive(lin, ang)
+            # 看门狗要求持续发指令：同一个速度连发几次再进入下一次感知
+            for _ in range(6):
+                client.drive(lin, ang)
+                time.sleep(0.1)
             if lin > 0:
                 moved_total += args.max_lin * args.interval
             client.heartbeat()

@@ -136,6 +136,19 @@ def parse_plan(content):
     return {"skill": skill, "args": args, "reason": reason}
 
 
+LAST_PLAN_FILE = os.environ.get("PLANNER_STATE", "/tmp/planner_last.json")
+
+
+def _dump_last(out):
+    try:
+        tmp = LAST_PLAN_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(out, fh, ensure_ascii=False)
+        os.replace(tmp, LAST_PLAN_FILE)
+    except Exception:
+        pass
+
+
 def plan(cfg, perception, catalog, history=None, provider=None, timeout=25.0):
     """规划一步；任何问题都退化成 None（调用方用本地规则）。"""
     try:
@@ -144,10 +157,14 @@ def plan(cfg, perception, catalog, history=None, provider=None, timeout=25.0):
         out = parse_plan(content)
         out["provider"] = name
         out["latency_s"] = round(dt, 3)
+        out["perception"] = perception
+        _dump_last(out)
         return out
     except Exception as exc:
-        return {"skill": None, "args": {}, "reason": "planner failed: %r" % (exc,),
-                "error": True, "latency_s": None}
+        out = {"skill": None, "args": {}, "reason": "planner failed: %r" % (exc,),
+               "error": True, "latency_s": None, "perception": perception}
+        _dump_last(out)
+        return out
 
 
 def selftest(cfg, providers=None):

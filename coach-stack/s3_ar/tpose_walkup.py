@@ -515,6 +515,7 @@ def main():
         return True
 
     done = "timeout"
+    arrived = False
     try:
         # ---------- 1. SEARCH ----------
         if view is None:
@@ -639,6 +640,7 @@ def main():
             print("   人像高 %.0f px（占画面 %.0f%% >= %.0f%%）：距离合适，不再前进"
                   % (h_pre, 100 * h_pre / FRAME_H, 100 * args.target_box_frac))
             done = "already at suitable distance"
+            arrived = True
         while steps < args.max_approach and done == "timeout" \
                 and time.time() - t0 < args.max_s:
             if vstop():
@@ -683,10 +685,12 @@ def main():
                       % (h_person, args.target_box_frac * FRAME_H,
                          100 * h_person / FRAME_H))
                 done = "at suitable distance (person %.0f px)" % h_person
+                arrived = True
                 break
             if dist is not None and dist <= args.target_m:
                 print("   到位: %.2f m <= 目标 %.2f m" % (dist, args.target_m))
                 done = "approached"
+                arrived = True
                 break
             if dist is not None and dist < args.min_m and back_steps < 2:
                 # 太近了：后退一点，退到目标距离带里
@@ -730,8 +734,19 @@ def main():
         # ---------- 4. SPEAK ----------
         cmd["lin"] = 0.0
         cmd["ang"] = 0.0
+        if not arrived:
+            write_state(phase="abort", result=done, lin=0.0, ang=0.0)
+            print("ABORT: %s，未播报开始" % done)
+            return 1
         time.sleep(0.8)
         final = person_view()
+        if vstop():
+            return 1
+        if final is None:
+            done = "person lost before announcement"
+            write_state(phase="abort", result=done, lin=0.0, ang=0.0)
+            print("ABORT: %s，未播报开始" % done)
+            return 1
         write_state(phase="speak", cx=(final or {}).get("cx") if final else None,
                     h=(final or {}).get("h") if final else None,
                     h_kp=(final or {}).get("h_kp") if final else None,
