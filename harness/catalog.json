@@ -297,9 +297,10 @@
             "type": "integer",
             "enum": [
               0,
-              2
+              2,
+              4
             ],
-            "description": "腕部相机：0=右腕，2=左腕"
+            "description": "相机：0=右腕，2=左腕，4=车头 BRIO 主视角（2D 关键点技能可用；person_3d 仍限腕部相机）"
           },
           "image_path": {
             "type": "string",
@@ -375,9 +376,10 @@
             "type": "integer",
             "enum": [
               0,
-              2
+              2,
+              4
             ],
-            "description": "腕部相机：0=右腕，2=左腕"
+            "description": "相机：0=右腕，2=左腕，4=车头 BRIO 主视角（2D 关键点技能可用；person_3d 仍限腕部相机）"
           },
           "image_path": {
             "type": "string",
@@ -389,6 +391,12 @@
             "minimum": 0,
             "maximum": 9,
             "description": "画面里第几个人（按检测分排序），默认 0"
+          },
+          "image_roll_deg": {
+            "type": "number",
+            "minimum": -90.0,
+            "maximum": 90.0,
+            "description": "图像滚转角（度）。省略时自动从相机位姿算出：实时帧用 FK+手眼，离线图用同目录的 *_groundtruth.json"
           }
         },
         "additionalProperties": false

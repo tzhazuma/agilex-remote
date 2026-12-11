@@ -12,9 +12,10 @@
             "type": "integer",
             "enum": [
               0,
-              2
+              2,
+              4
             ],
-            "description": "腕部相机：0=右腕，2=左腕"
+            "description": "相机：0=右腕，2=左腕，4=车头 BRIO 主视角（2D 关键点技能可用；person_3d 仍限腕部相机）"
           },
           "image_path": {
             "type": "string",
