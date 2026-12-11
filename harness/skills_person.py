@@ -438,6 +438,9 @@ POSE_RUNTIME = os.environ.get("POSE_RUNTIME", "/home/agilex/tpose_assist/pose_ru
 # 实测会漏掉远处坐姿的人（框宽 < 64 px），两个入口必须看到同一批候选。
 POSE_SCORE_THR = 0.20
 POSE_MIN_BOX = 30
+# 纯 2D 关键点技能可以吃车头 BRIO（cam=4）。person_3d 需要相机内参 + 手臂 FK，
+# 而 geometry.json 里只有 0/2，所以它仍然只接受腕部相机。
+POSE_CAMS = (0, 2, 4)
 
 
 def _pose_backend(image_path):
@@ -475,11 +478,12 @@ def skill_person_pose(out_dir, args):
     cam = args.get("cam")
     image_path = args.get("image_path")
     if image_path is None and cam is None:
-        return {"ok": False, "error": "give cam (0 or 2) or image_path"}
+        return {"ok": False, "error": "give cam (0=右腕, 2=左腕, 4=BRIO) or image_path"}
     if image_path is None:
         cam = int(cam)
-        if cam not in (0, 2):
-            return {"ok": False, "error": "only the wrist cameras 0 and 2 are allowed"}
+        if cam not in POSE_CAMS:
+            return {"ok": False,
+                    "error": "cam must be one of %s (0=右腕, 2=左腕, 4=BRIO)" % (POSE_CAMS,)}
         jpg = SK.get_frame(cam)
         if not jpg or jpg[:2] != bytes((0xff, 0xd8)):
             return {"ok": False, "error": "no jpeg from cam %d" % cam}
@@ -527,11 +531,12 @@ def skill_posture_eval(out_dir, args):
     cam = args.get("cam")
     image_path = args.get("image_path")
     if image_path is None and cam is None:
-        return {"ok": False, "error": "give cam (0 or 2) or image_path"}
+        return {"ok": False, "error": "give cam (0=右腕, 2=左腕, 4=BRIO) or image_path"}
     if image_path is None:
         cam = int(cam)
-        if cam not in (0, 2):
-            return {"ok": False, "error": "only the wrist cameras 0 and 2 are allowed"}
+        if cam not in POSE_CAMS:
+            return {"ok": False,
+                    "error": "cam must be one of %s (0=右腕, 2=左腕, 4=BRIO)" % (POSE_CAMS,)}
         jpg = SK.get_frame(cam)
         if not jpg or jpg[:2] != bytes((0xff, 0xd8)):
             return {"ok": False, "error": "no jpeg from cam %d" % cam}
@@ -582,7 +587,7 @@ def skill_posture_eval(out_dir, args):
                     break
             except Exception:
                 roll = None
-    if roll is None and cam is not None:
+    if roll is None and cam in (0, 2):
         try:
             st = SK.get_status()
             for a in st.get("arms", []):
@@ -596,7 +601,8 @@ def skill_posture_eval(out_dir, args):
             roll = None
     if roll is None:
         roll = 0.0
-        roll_source = "assumed level (not compensated)"
+        roll_source = ("assumed level (cam=4 BRIO roll is not calibrated)"
+                       if cam == 4 else "assumed level (not compensated)")
 
     idx = int(args.get("person_index", 0))
     if idx < 0 or idx >= len(people):

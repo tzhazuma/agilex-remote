@@ -150,7 +150,8 @@ class PersonSkillTest(unittest.TestCase):
         self.assertEqual(len(calls), 1)
 
     def test_person_pose_refuses_bad_camera_and_missing_file(self):
-        self.assertFalse(P.skill_person_pose(self.tmp, {"cam": 4})["ok"])
+        # cam=4（BRIO）现在是允许的；真正该被拒的是不存在的相机号
+        self.assertFalse(P.skill_person_pose(self.tmp, {"cam": 9})["ok"])
         self.assertFalse(P.skill_person_pose(self.tmp, {"cam": 2, "image_path": "/nope/x.jpg"})["ok"])
 
     def test_person_pose_reports_backend_failure(self):
