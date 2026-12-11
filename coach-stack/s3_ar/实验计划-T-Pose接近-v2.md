@@ -134,3 +134,23 @@
   「距离合适」的 h >= 200 px 判据是按站立标定的，仍建议受试者站立。
 - 已知前置项：左臂 `faults=2`（driver error / overcurrent），动机械臂前需
   `POST /api/arm/reset {"arm":0}`；本轮未执行。
+
+
+## 第二阶段：T 字型语音教练（已就位，2026-12-11）
+
+脚本 `coach-stack/s3_ar/tpose_coach.py`（机器人上 `~/tpose_assist/pose_runtime/tpose_coach.py`）：
+**只说话，不动底盘**——没有任何 /api/drive 调用。
+
+```
+cd ~/tpose_assist/pose_runtime
+~/voice-venv/bin/python -u tpose_coach.py                  # 干跑：只打印会说什么
+~/voice-venv/bin/python -u tpose_coach.py --execute        # 真说话（默认 cam=4 车头 BRIO）
+~/voice-venv/bin/python -u tpose_coach.py --image-path x.jpg   # 用历史帧离线评测
+```
+
+链路：取帧 -> YOLOX+RTMPose 2D 关键点 -> posture_rules 的 `arm_elevation_vs_shoulder_deg`
+（手臂相对肩线的抬起角，滚转不变） -> 选一句中文提示 -> 本机 MeloTTS 播报；
+播报前 mute KWS，命中「停/别动/等一下」立刻退出。
+
+已实测（2026-12-11，实验室无人）：历史帧（含人、坐姿非 T 字型）判出「左臂向外展开一点」
+并成功出声 played_ms≈1796；实时 cam=4 无人时输出「画面里没有人」。
