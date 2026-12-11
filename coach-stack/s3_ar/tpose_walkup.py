@@ -219,10 +219,15 @@ def human_quality(cand):
     head = _kp(pts, "nose") or _kp(pts, "left_eye")
     hips = [v for v in (_kp(pts, "left_hip"), _kp(pts, "right_hip")) if v]
     shoulders = [v for v in (_kp(pts, "left_shoulder"), _kp(pts, "right_shoulder")) if v]
-    if head and hips and head[1] >= min(v[1] for v in hips):
-        return -1.0
-    if head and shoulders and head[1] >= min(v[1] for v in shoulders):
-        return -1.0
+    # 人离得近时（像高占画面 >45%）头很可能出画，不能再用头的位置来否决
+    box = cand.get("box") or []
+    big = (len(box) == 4 and
+           abs(float(box[3]) - float(box[1])) > 0.45 * FRAME_H)
+    if not big:
+        if head and hips and head[1] >= min(v[1] for v in hips):
+            return -1.0
+        if head and shoulders and head[1] >= min(v[1] for v in shoulders):
+            return -1.0
     if len(shoulders) == 2 and abs(shoulders[0][0] - shoulders[1][0]) < 12.0:
         return -1.0
     return mean_score * float(cand.get("score", 0.0))
@@ -547,10 +552,17 @@ def main():
                 return 0
 
         # ---------- 2. ROTATE ----------
-        print("[3/4] 转向对中")
-        sign = None
+        already_close = (view is not None and
+                         (view.get("h_kp") or view["h"]) >= args.target_box_frac * FRAME_H)
+        if already_close:
+            print("[3/4] 人像已占画面 %.0f%%，距离已合适，跳过对中"
+                  % (100 * (view.get("h_kp") or view["h"]) / FRAME_H))
+            sign = None
+        else:
+            print("[3/4] 转向对中")
+            sign = None
         lost_rounds = 0
-        for _ in range(40):
+        for _ in range(0 if already_close else 40):
             if vstop():
                 return 0
             if time.time() - t0 > args.max_s:
