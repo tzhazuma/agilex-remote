@@ -57,6 +57,7 @@ SCORE_THR = 0.20
 MIN_BOX = 30
 ROI_MARGIN = 0.60            # ROI 相对上次框的外扩比例（边缘人靠它稳住）
 SECRET = None
+STATE_FILE = "/tmp/tpose_state.json"   # 监控面板读的状态文件
 CLOSE_BOX_PX = 200               # 像框高度到这个像素数算距离合适（按画幅缩放）
 LAST_BOX = None
 LAST_ROI = None                # 上次 ROI 复检成功的裁剪窗口 (x,y,w,h)
@@ -83,6 +84,25 @@ def get(path, timeout=15):
 
 def drive(lin, ang):
     return post("/api/drive", {"lin": lin, "ang": ang})
+
+
+def write_state(**kw):
+    """把当前阶段/感知写进状态文件，供 monitor.py 面板显示。"""
+    try:
+        cur = {}
+        try:
+            with open(STATE_FILE, encoding="utf-8") as fh:
+                cur = json.load(fh)
+        except Exception:
+            cur = {}
+        cur.update(kw)
+        cur["updated"] = time.strftime("%H:%M:%S")
+        tmp = STATE_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(cur, fh, ensure_ascii=False)
+        os.replace(tmp, STATE_FILE)
+    except Exception:
+        pass
 
 
 def jpeg_size(path):
@@ -248,7 +268,7 @@ def _pick(people, offset=(0.0, 0.0)):
 
 def person_view(path="/tmp/walkup_view.jpg", use_roi=True):
     """画面里最可信的人；没有可信的人则返回 None。"""
-    global LAST_BOX
+    global LAST_BOX, LAST_ROI
     if not fetch_frame(path):
         return None
     people = _run_pose(path)
@@ -376,9 +396,18 @@ def main():
     ap.add_argument("--target-m", type=float, default=1.4)
     ap.add_argument("--min-m", type=float, default=1.0)
     ap.add_argument("--step-m", type=float, default=0.30)
+    ap.add_argument("--min-growth-px", type=float, default=6.0,
+                    help="一次步进里像高至少涨这么多像素才采信距离估计")
+    ap.add_argument("--approach-lost-retries", type=int, default=5,
+                    help="逼近过程中丢人的原地复检次数")
+    ap.add_argument("--target-box-frac", type=float, default=0.45,
+                    help="人像高度占画面比例达到这个值就认为距离合适")
     ap.add_argument("--center-tol", type=float, default=0.06)
-    ap.add_argument("--search-steps", type=int, default=10)
-    ap.add_argument("--search-deg", type=float, default=15.0,
+    ap.add_argument("--search-max-s", type=float, default=45.0,
+                    help="连续扫描最多持续多少秒")
+    ap.add_argument("--search-steps", type=int, default=12,
+                    help="扫描步数（steps*deg>=360 时会转一整圈）")
+    ap.add_argument("--search-deg", type=float, default=30.0,
                     help="扫描时每步转多少度")
     ap.add_argument("--max-approach", type=int, default=8)
     ap.add_argument("--close-box-px", type=int, default=200,
@@ -397,11 +426,15 @@ def main():
     global CAM
     CAM = int(args.cam)
 
+    write_state(phase="gate", task="tpose_walkup", lin=0.0, ang=0.0,
+                started=time.strftime("%H:%M:%S"))
     ok, st = safety_gates()
     if not ok:
         print("ABORT: safety gate failed")
+        write_state(phase="abort", result="safety gate failed")
         return 1
 
+    write_state(phase="detect")
     print("[1/4] 检测人（cam=%d BRIO，带骨架校验 + ROI 复检）" % CAM)
     view = person_view()
     if not view and args.watch > 0:
@@ -418,6 +451,9 @@ def main():
         if view:
             print("   守望到人: cx=%.0f h_kp=%s" % (view["cx"], view.get("h_kp")))
     if view:
+        write_state(phase="detect", cx=view["cx"], h=view["h"],
+                    h_kp=view.get("h_kp"), quality=view.get("quality"),
+                    score=view.get("score"))
         print("   人可见: cx=%.0f h=%.0f h_kp=%s score=%.2f quality=%.2f"
               % (view["cx"], view["h"], view.get("h_kp"), view["score"],
                  view.get("quality", 0)))
@@ -469,23 +505,44 @@ def main():
     try:
         # ---------- 1. SEARCH ----------
         if view is None:
-            print("[2/4] 扫描找人（每步 ~15°，先右后左各扫一半）")
-            step_rad = args.search_deg / 57.2958   # 每步转多少度
-            step_dur = step_rad / args.ang
-            half = max(1, args.search_steps // 2)
-            for i in range(args.search_steps):
+            print("[2/4] 扫描找人（连续旋转 + 后台检测，找到即停）")
+            hit = {}
+            ev = threading.Event()
+
+            def _det():
+                # 后台持续取帧检测：人正好在画面边缘时检测会抖，
+                # 连续采样才抓得住（单次采样经常正好漏掉）
+                while not ev.is_set():
+                    v = person_view()
+                    if v:
+                        hit["v"] = v
+                        ev.set()
+                        return
+                    time.sleep(0.05)
+
+            th = threading.Thread(target=_det, daemon=True)
+            th.start()
+            cmd["ang"] = args.ang
+            write_state(phase="search", turned=0.0, ang=args.ang)
+            t_scan = time.time()
+            while not ev.is_set() and (time.time() - t_scan) < args.search_max_s:
                 if vstop():
+                    cmd["ang"] = 0.0
                     return 0
-                sign = 1.0 if i < half else -1.0
-                view = turn(sign * args.ang, step_dur)
-                print("   扫描 %d (累计 %+.0f°): %s" % (
-                    i + 1, (i + 1 if sign > 0 else -(i + 1 - half)) * args.search_deg,
-                    ("找到 cx=%.0f h_kp=%s" % (view["cx"], view.get("h_kp"))) if view
-                    else "没有人"))
-                if view:
-                    break
-            if view is None:
-                done = "no person found after search"
+                write_state(phase="search",
+                            turned=round((time.time() - t_scan) * args.ang * 57.2958, 1),
+                            ang=args.ang)
+                time.sleep(0.1)
+            cmd["ang"] = 0.0
+            time.sleep(0.5)
+            ev.set()
+            turned = (time.time() - t_scan) * args.ang * 57.2958
+            if hit.get("v"):
+                view = hit["v"]
+                print("   扫描 %.0f° 后找到人 cx=%.0f h=%.0f h_kp=%s"
+                      % (turned, view["cx"], view["h"], view.get("h_kp")))
+            else:
+                done = "no person found after search (turned %.0f deg)" % turned
                 print(done)
                 return 0
 
@@ -493,7 +550,7 @@ def main():
         print("[3/4] 转向对中")
         sign = None
         lost_rounds = 0
-        for _ in range(20):
+        for _ in range(40):
             if vstop():
                 return 0
             if time.time() - t0 > args.max_s:
@@ -520,6 +577,9 @@ def main():
                 continue
             lost_rounds = 0
             bearing = (view["cx"] - CX) / CX
+            write_state(phase="centre", cx=view["cx"], h=view["h"],
+                        h_kp=view.get("h_kp"), quality=view.get("quality"),
+                        bearing=round(bearing, 3), ang=cmd["ang"])
             if abs(bearing) < args.center_tol:
                 print("   对中完成 bearing=%.3f h_kp=%s" % (bearing, view.get("h_kp")))
                 break
@@ -554,9 +614,10 @@ def main():
                 print("   注意：人仍偏在画面 %.0f%% 处（bearing %+.2f），未完全对中"
                       % (100 * b, b))
         # 人已经够大（画面占比够高）时不再往前开：避免撞到人，直接到位播报。
-        if view is not None and view["h"] >= CLOSE_BOX_PX:
-            print("   人像已占画面 %.0f%%（>= %d px），判定距离合适，不再前进"
-                  % (100 * view["h"] / FRAME_H, CLOSE_BOX_PX))
+        h_pre = (view.get("h_kp") or view["h"]) if view else 0
+        if view is not None and h_pre >= args.target_box_frac * FRAME_H:
+            print("   人像高 %.0f px（占画面 %.0f%% >= %.0f%%）：距离合适，不再前进"
+                  % (h_pre, 100 * h_pre / FRAME_H, 100 * args.target_box_frac))
             done = "already at suitable distance"
         while steps < args.max_approach and done == "timeout" \
                 and time.time() - t0 < args.max_s:
@@ -564,19 +625,43 @@ def main():
                 return 0
             view = person_view()
             if view is None:
-                print("   逼近中丢人，停止")
-                done = "person lost while approaching"
-                break
+                # 边缘/半身的人检测会抖，丢一两帧不代表人没了：先原地复检几次
+                lost = 0
+                while lost < args.approach_lost_retries and view is None:
+                    lost += 1
+                    print("   逼近中复检 (%d/%d)：原地等待，不前进"
+                          % (lost, args.approach_lost_retries), flush=True)
+                    time.sleep(0.4)
+                    view = person_view()
+                if view is None:
+                    print("   逼近中确认丢人，停止")
+                    done = "person lost while approaching"
+                    break
             h_now = view.get("h_kp") or view["h"]
+            write_state(phase="approach", cx=view["cx"], h=view["h"], h_kp=h_now,
+                        quality=view.get("quality"), dist=dist, step=steps,
+                        lin=cmd["lin"], ang=cmd["ang"])
             if h_prev and h_now < h_prev - 3.0:
                 print("   人像变小 (%.0f -> %.0f)：相机可能朝后，停止逼近"
                       % (h_prev, h_now))
                 done = "camera faces rear"
                 break
-            if h_prev and h_now > h_prev + 1.0:
+            # 距离估计：h ∝ 1/d，走 Δ 米后 d = h0*Δ/(h1-h0)。
+            # 像高变化太小时这个除法会放大噪声（实测 4px 变化就敢报 15 m），
+            # 所以必须要求增长够大才采信，否则继续往前走。
+            if h_prev and h_now > h_prev + args.min_growth_px:
                 dist = h_prev * args.step_m / (h_now - h_prev)
                 print("   身高像素 %.0f -> %.0f, 估计距离 %.2f m"
                       % (h_prev, h_now, dist))
+            # 主要的到位判据是「人占画面多少」：T-Pose 判断要看得清上半身，
+            # 人体竖直占画面 40~55% 是个合适的距离（tpose_eval 里的经验值）。
+            h_person = view.get("h_kp") or view["h"]
+            if h_person >= args.target_box_frac * FRAME_H:
+                print("   人像高 %.0f px >= %.0f px（占画面 %.0f%%）：距离合适，停止前进"
+                      % (h_person, args.target_box_frac * FRAME_H,
+                         100 * h_person / FRAME_H))
+                done = "at suitable distance (person %.0f px)" % h_person
+                break
             if dist is not None and dist <= args.target_m:
                 print("   到位: %.2f m <= 目标 %.2f m" % (dist, args.target_m))
                 done = "approached"
@@ -620,6 +705,10 @@ def main():
 
         if vstop():
             return 0
+        write_state(phase="speak", cx=(final or {}).get("cx") if final else None,
+                    h=(final or {}).get("h") if final else None,
+                    h_kp=(final or {}).get("h_kp") if final else None,
+                    lin=0.0, ang=0.0)
         # ---------- 4. SPEAK ----------
         cmd["lin"] = 0.0
         cmd["ang"] = 0.0
@@ -656,6 +745,7 @@ def main():
             post("/api/lease/release", {})
         except Exception:
             pass
+    write_state(phase="done", result=done, lin=0.0, ang=0.0)
     print("DONE: %s" % done)
     return 0
 

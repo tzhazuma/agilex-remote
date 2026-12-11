@@ -34,6 +34,9 @@ def main():
     ap.add_argument("--ang", type=float, default=0.15, help="角速度 rad/s")
     ap.add_argument("--max-s", type=float, default=60.0, help="最多扫多久")
     ap.add_argument("--no-move", action="store_true", help="只检测不转（调试用）")
+    ap.add_argument("--dir", type=float, default=1.0,
+                    help="转向方向：+1=逆时针（画面里人往右走，实测左转），-1=顺时针")
+    ap.add_argument("--max-deg", type=float, default=360.0, help="最多转多少度")
     args = ap.parse_args()
 
     W.CAM = int(args.cam)
@@ -68,8 +71,11 @@ def main():
     last_beat = 0.0
     try:
         while not found.is_set() and time.time() - t0 < args.max_s:
+            turned = (time.time() - t0) * args.ang * 57.2958
+            if turned > args.max_deg:
+                break
             if not args.no_move:
-                client.drive(0.0, args.ang)
+                client.drive(0.0, args.ang * (1.0 if args.dir >= 0 else -1.0))
             now = time.time()
             if now - last_beat > 3.0:
                 last_beat = now
