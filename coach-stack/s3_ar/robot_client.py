@@ -32,6 +32,8 @@ class RobotClient:
         self.max_ang = float(max_ang)
         self.timeout = float(timeout)
         self.lease = None
+        self._last_hb = 0.0
+        self.hb_interval_s = 5.0      # 租约 TTL 只有 20 s，必须自己续
 
     # ------------------------------------------------------------ transport
     def _url(self, path):
@@ -68,9 +70,13 @@ class RobotClient:
         self.lease = out["lease"]
         return self.lease
 
-    def heartbeat(self):
+    def heartbeat(self, force=False):
         if not self.lease:
             return None
+        now = time.time()
+        if not force and now - self._last_hb < self.hb_interval_s:
+            return None
+        self._last_hb = now
         try:
             return self._post("/api/lease/heartbeat", {})
         except RobotError:
@@ -101,6 +107,7 @@ class RobotClient:
         """发速度指令；超过上限一律夹紧。"""
         lin = max(-self.max_lin, min(self.max_lin, float(lin)))
         ang = max(-self.max_ang, min(self.max_ang, float(ang)))
+        self.heartbeat()          # 续租约：租约 TTL 只有 20 s
         return self._post("/api/drive", {"lin": lin, "ang": ang}, timeout=3)
 
     def stop(self):
