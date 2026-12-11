@@ -661,8 +661,10 @@ def main():
             write_state(phase="approach", cx=view["cx"], h=view["h"], h_kp=h_now,
                         quality=view.get("quality"), dist=dist, step=steps,
                         lin=cmd["lin"], ang=cmd["ang"])
-            if h_prev and h_now < h_prev - 3.0:
-                print("   人像变小 (%.0f -> %.0f)：相机可能朝后，停止逼近"
+            # 远处的人像高本来就在抖（±5px 很常见），掉 3px 不能当成「相机朝后」。
+            # 只有明显变小（相对上一帧掉 >12% 且至少 15px）才判相机朝向不对。
+            if h_prev and h_now < h_prev - 15.0 and h_now < h_prev * 0.88:
+                print("   人像明显变小 (%.0f -> %.0f)：相机可能朝后，停止逼近"
                       % (h_prev, h_now))
                 done = "camera faces rear"
                 break
