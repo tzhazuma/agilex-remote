@@ -211,10 +211,18 @@ def human_quality(cand):
     conf = [float(p.get("score", 0.0)) for p in pts.values()]
     if not conf:
         return -1.0
-    if sum(1 for c in conf if c >= 0.35) < 8:
-        return -1.0
     mean_score = float(cand.get("mean_joint_score", 0.0))
-    if mean_score < 0.45:
+    strong = (sum(1 for c in conf if c >= 0.35) >= 8 and mean_score >= 0.45)
+    if not strong:
+        # 远处 / 画面边缘的人：骨架很弱甚至缺头，但检测框本身很可信。
+        # 这时给出一个低但非负的分，让「找人与对中」能继续；
+        # 真正做 T-Pose 判定时仍然要求强骨架（见 posture_rules 的 min_score）。
+        det = float(cand.get("score", 0.0))
+        box = cand.get("box") or []
+        bh = abs(float(box[3]) - float(box[1])) if len(box) == 4 else 0.0
+        n25 = sum(1 for c in conf if c >= 0.25)
+        if det >= 0.45 and bh >= 50.0 and n25 >= 4:
+            return 0.10 * det
         return -1.0
     head = _kp(pts, "nose") or _kp(pts, "left_eye")
     hips = [v for v in (_kp(pts, "left_hip"), _kp(pts, "right_hip")) if v]
@@ -717,15 +725,15 @@ def main():
 
         if vstop():
             return 0
-        write_state(phase="speak", cx=(final or {}).get("cx") if final else None,
-                    h=(final or {}).get("h") if final else None,
-                    h_kp=(final or {}).get("h_kp") if final else None,
-                    lin=0.0, ang=0.0)
         # ---------- 4. SPEAK ----------
         cmd["lin"] = 0.0
         cmd["ang"] = 0.0
         time.sleep(0.8)
         final = person_view()
+        write_state(phase="speak", cx=(final or {}).get("cx") if final else None,
+                    h=(final or {}).get("h") if final else None,
+                    h_kp=(final or {}).get("h_kp") if final else None,
+                    lin=0.0, ang=0.0)
         if final:
             print("   停稳时人像: cx=%.0f h=%.0f h_kp=%s quality=%.2f"
                   % (final["cx"], final["h"], final.get("h_kp"),
