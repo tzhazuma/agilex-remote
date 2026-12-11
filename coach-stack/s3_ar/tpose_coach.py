@@ -127,6 +127,8 @@ def main():
     ap.add_argument("--no-kws-stop", action="store_true", help="不启动 KWS 求停门")
     args = ap.parse_args()
 
+    W.CAM = int(args.cam)          # 与接近实验用同一个视角
+
     gate = None
     if not args.no_kws_stop:
         gate = W.start_stop_gate()

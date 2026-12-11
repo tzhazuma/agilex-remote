@@ -36,6 +36,7 @@
 """
 import argparse
 import json
+import math
 import os
 import subprocess
 import sys
@@ -56,7 +57,9 @@ SCORE_THR = 0.20
 MIN_BOX = 30
 ROI_MARGIN = 0.60            # ROI 相对上次框的外扩比例（边缘人靠它稳住）
 SECRET = None
+CLOSE_BOX_PX = 200               # 像框高度到这个像素数算距离合适（按画幅缩放）
 LAST_BOX = None
+LAST_ROI = None                # 上次 ROI 复检成功的裁剪窗口 (x,y,w,h)
 VOICE_STOP = threading.Event()   # KWS 求停命中后置位；streamer 会把速度压成 0
 VOICE_STOP_KW = []              # 上次检测到的框（全图坐标），用于 ROI 复检
 
@@ -82,6 +85,53 @@ def drive(lin, ang):
     return post("/api/drive", {"lin": lin, "ang": ang})
 
 
+def jpeg_size(path):
+    """不依赖 cv2 的 JPEG 尺寸解析（voice-venv 里没有 cv2）。"""
+    try:
+        with open(path, "rb") as fh:
+            data = fh.read()
+    except OSError:
+        return None
+    i = 2
+    while i + 9 < len(data):
+        if data[i] != 0xFF:
+            i += 1
+            continue
+        marker = data[i + 1]
+        if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+            i += 2
+            continue
+        seg_len = int.from_bytes(data[i + 2:i + 4], "big")
+        if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7,
+                      0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+            h = int.from_bytes(data[i + 5:i + 7], "big")
+            w = int.from_bytes(data[i + 7:i + 9], "big")
+            return int(w), int(h)
+        i += 2 + seg_len
+    return None
+
+
+def apply_frame_size(path):
+    """按实际画幅改写 FRAME_W/FRAME_H/CX，并同步缩放像素阈值。
+
+    车头 BRIO 是 1280x720，腕部相机是 640x480；阈值必须跟着画幅缩放，
+    否则「像框 >= 200 px 算距离合适」在腕部视角下永远不成立。
+    """
+    global FRAME_W, FRAME_H, CX, CLOSE_BOX_PX
+    size = jpeg_size(path)
+    if not size:
+        return None
+    w, h = size
+    if (float(w), float(h)) == (FRAME_W, FRAME_H):
+        return size
+    scale = h / float(FRAME_H)
+    FRAME_W, FRAME_H = float(w), float(h)
+    CX = FRAME_W / 2.0
+    CLOSE_BOX_PX = max(40, int(round(CLOSE_BOX_PX * scale)))
+    print("   画幅 %dx%d，像素阈值缩放到 %d px" % (w, h, CLOSE_BOX_PX), flush=True)
+    return size
+
+
 def fetch_frame(path="/tmp/walkup_view.jpg"):
     try:
         data = urllib.request.urlopen("%s/frame?cam=%d" % (BASE, CAM), timeout=30).read()
@@ -91,6 +141,7 @@ def fetch_frame(path="/tmp/walkup_view.jpg"):
         return None
     with open(path, "wb") as fh:
         fh.write(data)
+    apply_frame_size(path)
     return path
 
 
@@ -202,14 +253,24 @@ def person_view(path="/tmp/walkup_view.jpg", use_roi=True):
         return None
     people = _run_pose(path)
     cand, q = _pick(people)
-    if cand is None and use_roi and LAST_BOX:
-        # 全图没检出：裁剪上次位置放大再试（边缘截断的人只有这样才稳）
-        roi = crop_with_ffmpeg(path, "/tmp/walkup_roi.jpg", LAST_BOX)
+    if cand is None and use_roi and (LAST_BOX or LAST_ROI):
+        # 全图没检出：裁剪上次位置放大再试（边缘截断的人只有这样才稳）。
+        # 上一次 ROI 命中过的窗口优先复用：按检出的框反推裁剪窗口会越缩越小，
+        # 最后裁到画面外就再也检不到了。
+        if LAST_ROI:
+            ox, oy, cw, ch = LAST_ROI
+            grown = (max(0, ox - int(0.25 * cw)), max(0, oy - int(0.25 * ch)),
+                     min(FRAME_W, ox + int(1.5 * cw)) - max(0, ox - int(0.25 * cw)),
+                     min(FRAME_H, oy + int(1.5 * ch)) - max(0, oy - int(0.25 * ch)))
+            roi = crop_with_ffmpeg(path, "/tmp/walkup_roi.jpg", grown)
+        else:
+            roi = crop_with_ffmpeg(path, "/tmp/walkup_roi.jpg", LAST_BOX)
         if roi:
             ox, oy, cw, ch = roi
             sub = _run_pose("/tmp/walkup_roi.jpg")
             cand, q = _pick(sub, offset=(ox, oy))
             if cand is not None:
+                LAST_ROI = (ox, oy, cw, ch)
                 print("      [ROI 复检命中] 偏移=(%d,%d)" % (ox, oy))
     if cand is None:
         return None
@@ -326,10 +387,15 @@ def main():
     ap.add_argument("--speak", default="开始T字型运动")
     ap.add_argument("--watch", type=float, default=0.0,
                     help="先守望这么多秒等走进画面（0=不守望）")
+    ap.add_argument("--cam", type=int, default=4,
+                    help="相机号：4=车头 BRIO；0=右腕 / 2=左腕（腕部相机做主视角）")
     ap.add_argument("--model-dir", default="/home/agilex/voice-models")
     ap.add_argument("--no-kws-stop", action="store_true",
                     help="不启动 KWS 求停门（默认启动；起不来只告警不阻塞）")
     args = ap.parse_args()
+
+    global CAM
+    CAM = int(args.cam)
 
     ok, st = safety_gates()
     if not ok:
@@ -435,12 +501,21 @@ def main():
             view = person_view()
             if view is None:
                 lost_rounds += 1
-                if lost_rounds > 6:
+                if lost_rounds > 8:
                     done = "person lost while centring"
                     print(done)
                     return 0
-                # 检测抖动（人在画面边缘或被截断时很常见）：只等待复检，不要乱转
-                print("   复检丢人 (%d/6)：原地等待复检" % lost_rounds)
+                # 检测抖动（人在画面边缘或被截断时很常见）：方向已经标定过的话，
+                # 小步继续朝那个方向转，边转边等复检；不知道方向时才原地等。
+                if sign is not None and lost_rounds <= 4:
+                    print("   复检丢人 (%d/8)：小步继续朝已知方向转 %.1f°"
+                          % (lost_rounds, math.degrees(args.ang * 0.25)))
+                    cmd["ang"] = sign * args.ang * 0.25
+                    time.sleep(0.35)
+                    cmd["ang"] = 0.0
+                    time.sleep(0.35)
+                    continue
+                print("   复检丢人 (%d/8)：原地等待复检" % lost_rounds)
                 time.sleep(0.4)
                 continue
             lost_rounds = 0
@@ -479,9 +554,9 @@ def main():
                 print("   注意：人仍偏在画面 %.0f%% 处（bearing %+.2f），未完全对中"
                       % (100 * b, b))
         # 人已经够大（画面占比够高）时不再往前开：避免撞到人，直接到位播报。
-        if view is not None and view["h"] >= args.close_box_px:
+        if view is not None and view["h"] >= CLOSE_BOX_PX:
             print("   人像已占画面 %.0f%%（>= %d px），判定距离合适，不再前进"
-                  % (100 * view["h"] / FRAME_H, args.close_box_px))
+                  % (100 * view["h"] / FRAME_H, CLOSE_BOX_PX))
             done = "already at suitable distance"
         while steps < args.max_approach and done == "timeout" \
                 and time.time() - t0 < args.max_s:
